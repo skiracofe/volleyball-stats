@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>In-match Offense &amp; Serve Receive</title>
+<title>In-match Volleyball Stats</title>
 <meta name="claude:search" content="Three screens in one: a serve-receive rally tracker, a passing chart that grades passes 0 to 3 for both teams with good pass % bars, a court whiteboard to draw plays on with a stylus, with draggable player markers, text labels and save as image, and an opponent offense screen with the last ten set calls for the rotation that is up and a three-in-a-row alert and an opponent rotation wheel, that logs, on our serve, the opponent's set call for each hitter, who was set and the result, with set distribution, efficiency by play call and rotation, timeouts, subs, challenges and an opponent server list. A tablet scoring tool for volleyball serve receive. Tap the rotation, passer, pass grade from 0 to 3, attacker and who won the point to log each receive rally, with undo. Live team pass average, good pass percentage, sideout, first-ball sideout and efficiency update by set and by rotation with red, yellow and green cutoffs. Black and gold by default with a settings page for team name, colors, size and cutoffs, large touch buttons, like a stat sheet or scorebook app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#0e0e0e);--card:light-dark(#fff,#1a1a1a);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5d5d5d,#a8a8a8);--line:light-dark(#dcdad3,#2e2e2e);--gold:#ffc904;--black:#0b0b0b;
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#0e0e0e);--card:light-dark(#fff,#1a1a1a);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5d5d5d,#a8a8a8);--line:light-dark(#dcdad3,#2e2e2e);--gold:#3b82f6;--black:#1c2430;
 --red:light-dark(#ffc7ce,#5a1a22);--redt:light-dark(#9c0006,#ffb3bc);--yel:light-dark(#ffeb9c,#4d4210);--yelt:light-dark(#7a5c00,#ffe27a);--grn:light-dark(#c6efce,#143d22);--grnt:light-dark(#006100,#9ae6ad)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -108,6 +108,16 @@ tr.sub td{font-weight:700;background:var(--bg)}tr.sh td{font-family:'Barlow Cond
 .big.op{border-left:6px solid var(--opp)}
 .big.op[aria-pressed=true]{color:#fff;border-color:#fff}
 .pgrade .big{min-height:84px}.pgrade .n{font-size:44px}
+.hcourt{max-width:300px;margin:0 auto;background:#e9c79b;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);border-radius:6px;overflow:hidden}
+.hnet{background:#1b1b1b;color:#fff;text-align:center;font:700 13px Barlow,sans-serif;padding:3px 0}
+/* 9 m x 9 m half court: square, attack line 3 m from the net, so the front row is a third of the depth */
+.hz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,2fr);aspect-ratio:1/1}
+.hz button{min-height:0;border:1px solid rgba(255,255,255,.85);background:transparent;color:#2a1d0e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.hz button:nth-child(-n+3){border-bottom:3px solid #fff}
+.hz button span{font:800 34px/1 "Barlow Condensed",sans-serif}
+.hz button small{font:600 12px Barlow,sans-serif;color:#5a4630;white-space:nowrap}
+.hz button.dim{opacity:.55}
+.hz button:active{background:rgba(255,255,255,.35)}
 .chart .grp{font:700 15px Barlow,sans-serif;color:var(--mute);margin:10px 0 4px}
 .chart .grp:first-child{margin-top:0}
 .bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 7.2em;gap:8px;align-items:center;min-height:30px;font-size:15px}
@@ -154,9 +164,17 @@ textarea{border-radius:10px;border:1px solid var(--line);background:var(--bg);co
 .mini button[aria-pressed=true]{background:var(--gold);color:var(--onacc);border-color:var(--gold)}
 .hchips{display:flex;flex-wrap:wrap;gap:6px}
 .hc{border:2px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--bg);font-weight:700;font-size:17px;line-height:1.2}
+.mus{border-collapse:collapse;font:700 18px "Barlow Condensed",sans-serif;margin:2px 0}.mus th{font-size:14px;color:var(--mute);text-align:left;padding:2px 8px 2px 0;font-weight:600}
+.mus td{min-width:1.9em;text-align:center;padding:3px 4px;border:1px solid var(--line)}.mus td.cur{background:var(--gold);color:var(--onacc,#000);border-color:var(--gold)}
+.mus.sm{font-size:15px}.mus.sm td{min-width:1.5em;padding:1px 3px}
+.mug{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0}
+.mug .hc{text-align:center}.mug .hc.cur{border-color:var(--gold);background:var(--gold);color:var(--onacc,#000)}
 .hc small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
 .hc.st{background:var(--red);color:var(--redt);border-color:var(--redt)}.hc.st small{color:inherit}
 .hc.sm{font-size:14px;padding:2px 7px;border-width:1px}
+.hc.k{background:var(--ink);color:var(--bg);border-color:var(--ink)}.hc.k small{color:inherit;opacity:.85}
+.hc.k.st{border-color:var(--redt);box-shadow:0 0 0 2px var(--redt)}
+.kkey{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--ink);vertical-align:-1px;margin-right:4px}
 .hrow{display:grid;grid-template-columns:3em minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line)}
 .hrow .rl{font:800 19px "Barlow Condensed",sans-serif}
 .order{font:700 17px "Barlow Condensed",sans-serif;color:var(--mute)}
@@ -193,7 +211,7 @@ input[type=color]{padding:2px;width:64px}
 </head>
 <body>
 <header>
-  <div><div class="meta" style="font-weight:600;color:var(--gold)">In-match <span class="tm">Team</span> Offense &amp; Serve Receive</div><h1><b class="tm" style="color:var(--gold)">Team</b> vs <span id="opp">Opponent</span></h1><div class="tabs" id="tabs" role="group" aria-label="Screen"><button data-mode="sr" aria-pressed="true">Serve receive</button><button data-mode="pass" aria-pressed="false">Passing chart</button><button data-mode="off" aria-pressed="false">Opp offense</button><button data-mode="court" aria-pressed="false">Court</button></div></div>
+  <div><div class="meta" style="font-weight:600;color:var(--gold)">In-match Volleyball Stats</div><h1><b class="tm" style="color:var(--gold)">Home</b> vs <span id="opp">Opponent</span></h1><div class="tabs" id="tabs" role="group" aria-label="Screen"><button data-mode="sr" aria-pressed="true">Serve receive</button><button data-mode="pass" aria-pressed="false">Passing chart</button><button data-mode="off" aria-pressed="false">Opp offense</button><button data-mode="court" aria-pressed="false">Court</button></div></div>
   <span class="meta" id="date"></span>
   <span class="sp"></span>
   <div class="sets" id="sets" role="group" aria-label="Set"></div>
@@ -203,13 +221,13 @@ input[type=color]{padding:2px;width:64px}
 </header>
 <div id="vRally">
 <section class="stats" id="stats" aria-live="polite"></section>
-<div class="scope"><span>Showing</span><button id="scMatch" aria-pressed="true">Whole match</button><button id="scSet" aria-pressed="false">This set</button><span class="sp"></span><span class="sync" id="sync">Saved on this iPad</span></div>
+<div class="scope"><span>Showing</span><span id="sscope" style="display:flex;gap:6px;flex-wrap:wrap"></span><span class="sp"></span><span class="sync" id="sync">Saved on this iPad</span></div>
 <main>
   <section class="panel" aria-label="Rally entry">
     <div class="pending" id="pending"></div>
     <div class="step"><h2>Rotation <small id="rotHint">moves on by itself after each point we win</small></h2><div class="rotrow"><div class="rot" id="rot" role="group" aria-label="Rotation"></div><button class="act" id="missed">Opp missed serve</button></div></div>
     <div class="step"><h2>Passer <small>tap who took the serve</small></h2><div class="grid g7" id="passers"></div></div>
-    <div class="step"><h2>Pass grade</h2><div class="grid g4 grade" id="grades"></div></div>
+    <div class="step"><h2>Pass grade <small>0 saves the rally as their point</small></h2><div class="grid g4 grade" id="grades"></div></div>
     <div class="step"><h2>Attacker <small>first-ball attack</small></h2><div class="grid g7" id="attackers"></div></div>
     <div class="step"><h2>Result <small>who won the point? tapping saves the rally</small></h2><div class="grid g4r" id="results"></div></div>
     <div class="row" style="margin:0"><button class="act" id="undo">Undo</button><button class="act" id="clear">Clear entry</button></div>
@@ -231,19 +249,21 @@ input[type=color]{padding:2px;width:64px}
 <main class="pmain">
   <section class="panel" aria-label="Pass entry">
     <div class="pending" id="xpending"></div>
-    <div class="step"><h2><span><span class="tm">Team</span> passers</span></h2><div class="grid g7" id="xuPass"></div></div>
-    <div class="step"><h2>Pass grade <small>tapping a grade saves the pass</small></h2><div class="grid g4 pgrade" id="xgrades"></div></div>
+    <div class="step"><h2><span><span class="tm">Home</span> passers</span></h2><div class="grid g7" id="xuPass"></div></div>
+    <div class="step"><h2>Pass grade <small>then tap the zone below</small></h2><div class="grid g4 pgrade" id="xgrades"></div></div>
     <div class="step"><h2><span id="xoHead">Opponent passers</span> <small>add a jersey the first time she passes</small></h2><div class="grid g7" id="xoPass"></div></div>
+    <div class="step"><h2>Zone <small>where she passed from · tapping a zone saves the pass</small></h2><div class="hcourt"><div class="hnet">Net</div><div class="hz" id="xzones" role="group" aria-label="Zone"></div></div><div class="row" style="margin:8px 0 0;justify-content:center"><button class="act" data-xz="none">Save without zone</button></div></div>
     <div class="row" style="margin:0"><button class="act" id="xundo">Undo</button><button class="act" id="xclear">Clear</button></div>
   </section>
   <div class="side">
     <section class="panel" aria-live="polite"><h3>Bad-pass streaks <small class="note" style="font-family:Barlow,sans-serif;font-weight:500">3 or more 0s and 1s in a row, whole match</small></h3><div class="streak" id="xstreak"></div></section>
-    <section class="panel"><h3 id="xutitle">Team</h3><div class="scroll"><table id="xutable"></table></div></section>
+    <section class="panel"><h3 id="xutitle">Home</h3><div class="scroll"><table id="xutable"></table></div></section>
     <section class="panel"><h3 class="hx"><span id="xctitle">Good pass %</span><span class="seg" role="group" aria-label="Sort chart"><button id="srtN" aria-pressed="true">By jersey</button><button id="srtP" aria-pressed="false">By good %</button></span></h3><div class="chart" id="xchart"></div><p class="note" style="margin:8px 0 0">Good pass = grade 2 or 3.</p></section>
+    <section class="panel"><h3 id="xztitle">Pass rating by zone</h3><div class="scroll"><table id="xztable"></table></div><p class="note" style="margin:8px 0 0">Average grade from each zone, with the number of passes beside it.</p></section>
     <section class="panel"><h3 id="xotitle">Opponent</h3><div class="scroll"><table id="xotable"></table></div></section>
     <section class="panel"><h3 id="xltitle">Passes</h3><div class="log"><table id="xlog"></table></div>
       <div class="row" style="margin:10px 0 0"><button class="act" id="xcopy">Copy as spreadsheet rows</button></div>
-      <p class="note">Pastes straight into Excel: Set, Team, Passer #, Name, Grade.</p>
+      <p class="note">Pastes straight into Excel: Set, Team, Passer #, Name, Grade, Zone.</p>
     </section>
   </div>
 </main>
@@ -291,7 +311,7 @@ input[type=color]{padding:2px;width:64px}
   <div class="cgrp" id="cBoards" role="group" aria-label="Boards"></div>
   <span class="sp"></span>
   <div class="cgrp" id="cView" role="group" aria-label="Court view"></div>
-  <div class="cgrp" role="group" aria-label="Players"><button class="cb" id="cUs">+ <span class="tm">Team</span> 6</button><button class="cb" id="cThem">+ Opp 6</button><button class="cb" id="cOne">+ Player</button><button class="cb" id="cNoP">Remove players</button></div>
+  <div class="cgrp" role="group" aria-label="Players"><button class="cb" id="cUs">+ <span class="tm">Home</span> 6</button><button class="cb" id="cThem">+ Opp 6</button><button class="cb" id="cOne">+ Player</button><button class="cb" id="cNoP">Remove players</button></div>
   <button class="cb" id="cPng" hidden>Save image</button>
   <label class="cchk"><input type="checkbox" id="cPencil"> Pencil only</label>
   <label class="cchk"><input type="checkbox" id="cPress"> Pressure</label>
@@ -353,7 +373,8 @@ input[type=color]{padding:2px;width:64px}
   <div class="roster" id="roster"></div>
   <div class="row" style="margin-top:10px"><button type="button" class="act" id="addP">Add player</button></div>
   <h3>Matches this season</h3>
-  <div class="row"><select id="mList" style="flex:1 1 240px"></select><button type="button" class="act" id="openM">Open</button><button type="button" class="act" id="newM">Start new match</button></div>
+  <div class="row"><select id="mList" style="flex:1 1 240px"></select><button type="button" class="act" id="openM">Open</button><button type="button" class="act" id="delM">Delete match</button><button type="button" class="act" id="newM">Start new match</button></div>
+  <p class="note" style="margin:-4px 0 0">Delete match removes its serve receive, passing chart, opp offense and court drawings from every iPad. It can't be undone.</p>
   <div class="row" style="justify-content:flex-end;margin:14px 0 0"><button class="act solid" id="saveSetup" value="ok">Done</button></div>
 </form></dialog>
 <dialog id="pdlg" style="max-width:980px"><form class="dlg" method="dialog">
@@ -368,7 +389,7 @@ input[type=color]{padding:2px;width:64px}
   <h2>Settings</h2>
   <p class="note" style="margin:0 0 10px">Saved with the team, so every iPad using this app gets the same settings.</p>
   <h3>Home team</h3>
-  <div class="row"><label>Team name, shown across the app<input id="gTeam" autocomplete="off" maxlength="24"></label></div>
+  <div class="row"><label>Team name, shown everywhere "Home" is now<input id="gTeam" autocomplete="off" maxlength="24"></label></div>
   <h3>Colors</h3>
   <div class="sw" id="gSw" role="group" aria-label="Color presets"></div>
   <div class="row"><label style="flex:0 0 auto">Header<input type="color" id="gHead"></label><label style="flex:0 0 auto">Accent<input type="color" id="gAcc"></label><label>Light or dark<select id="gTheme"><option value="">Follow the iPad</option><option value="light">Always light</option><option value="dark">Always dark</option></select></label></div>
@@ -384,32 +405,29 @@ input[type=color]{padding:2px;width:64px}
   <h3>Color cutoffs</h3>
   <p class="note" style="margin:0 0 8px">Below the red number shows red, above the green number shows green, in between is yellow. For the opponent, high is bad for us, so it is flipped.</p>
   <div class="cuts" id="gCuts"></div>
-  <div class="row" style="margin:14px 0 0"><button type="button" class="act" id="gBackup">Back up data</button><button type="button" class="act" id="gRestore">Restore data</button><input type="file" id="gFile" accept="application/json,.json" hidden></div>
-  <p class="note" style="margin:6px 0 0">Data is stored in this browser only. Back up to a file before clearing Safari data or switching devices.</p>
   <div class="row" style="justify-content:flex-end;margin:14px 0 0"><button type="button" class="act" id="gReset">Back to defaults</button><button type="button" class="act" id="gCancel">Cancel</button><button class="act solid" value="ok">Save</button></div>
 </form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-if(typeof claude==='undefined'){window.claude={use:async()=>null}}
 {
-const ROSTER=[[1,'Player 1'],[2,'Player 2'],[3,'Player 3'],[4,'Player 4'],[5,'Player 5'],[6,'Player 6'],[7,'Player 7'],[8,'Player 8'],[9,'Player 9'],[10,'Player 10'],[11,'Player 11'],[12,'Player 12']].map(([n,name])=>({n,name}));
-const OPPS=['Opponent A','Opponent B','Opponent C'];
+const ROSTER=[];
+const OPPS=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const newMatch=()=>({id:'m'+Date.now().toString(36),season:S?.team?.season,opp:'',date:today(),set:1,start:{},rallies:[],updated:Date.now()});
-const LS='volley-rally-v1';
+const LS='vb-stats-v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
-if(!S||!S.match)S={team:{roster:ROSTER,passers:[2,5,9,10,11,12,14],attackers:ROSTER.map(p=>p.n),updated:0},match:newMatch()};
+if(!S||!S.match)S={team:{roster:ROSTER,passers:[],attackers:ROSTER.map(p=>p.n),updated:0},match:newMatch()};
 // seasons: each has its own opponent list; first one is built from the sheet's list
 function ensureSeasons(t){
-  if(!t.seasons||!t.seasons.length){t.seasons=[{id:'s2026',name:'2026 season',opps:OPPS.slice()}];t.season='s2026'}
+  if(!t.seasons||!t.seasons.length){t.seasons=[{id:'s1',name:'Season 1',opps:OPPS.slice()}];t.season='s1'}
   if(!t.seasons.some(x=>x.id==t.season))t.season=t.seasons[0].id;
   // each season keeps its own roster; older saves had one shared roster
   for(const z of t.seasons){
-    if(!z.roster){z.roster=JSON.parse(JSON.stringify(t.roster||ROSTER));z.passers=(t.passers||[2,5,9,10,11,12,14]).slice();z.attackers=(t.attackers||z.roster.map(p=>p.n)).slice()}
+    if(!z.roster){z.roster=JSON.parse(JSON.stringify(t.roster||ROSTER));z.passers=(t.passers||[]).slice();z.attackers=(t.attackers||z.roster.map(p=>p.n)).slice()}
     z.passers=z.passers||[];z.attackers=z.attackers||[];z.opps=z.opps||[];z.oppRosters=z.oppRosters||{};
   }
   delete t.roster;delete t.passers;delete t.attackers;
@@ -430,10 +448,10 @@ const fmt3=v=>v==null?'–':(v<0?'-':'')+Math.abs(v).toFixed(3).replace(/^0/,'')
 const fmt2=v=>v==null?'–':v.toFixed(2);
 // sheet cutoffs
 // settings (team name, colours, size, cutoffs) live in config/team so every iPad shares them
-const DEF={tabs:['sr','pass','off','court'],open:'last',sets:5,to:2,subs:15,grades:['Ace / shank','Poor','Good','Perfect'],team:'Team',head:'#0b0b0b',acc:'#ffc904',theme:'',zoom:'1',cut:{pass:[1.89,2.2],so:[0.57,0.619],eff:[0.215,0.245],oso:[0.5,0.6],oeff:[0.215,0.245]}};
+const DEF={tabs:['sr','pass','off','court'],open:'last',sets:5,to:2,subs:15,grades:['Ace / shank','Poor','Good','Perfect'],team:'Home',head:'#1c2430',acc:'#3b82f6',theme:'',zoom:'1',cut:{pass:[1.89,2.2],so:[0.57,0.619],eff:[0.215,0.245],oso:[0.5,0.6],oeff:[0.215,0.245]}};
 const ALLTABS=['sr','pass','off','court'];
 const SET=()=>{const g=S.team.settings||{};const hide=g.hide||(g.tabs?['sr','pass','off'].filter(x=>!g.tabs.includes(x)):[]);return{...DEF,...g,tabs:ALLTABS.filter(x=>!hide.includes(x)),cut:{...DEF.cut,...(g.cut||{})}}};
-const TM=()=>SET().team||'Team';
+const TM=()=>SET().team||'Home';
 const SETS=()=>Array.from({length:+SET().sets||5},(_,i)=>i+1);
 const GL=g=>esc((SET().grades||DEF.grades)[g]||DEF.grades[g]);
 const TABS=()=>{const t=(SET().tabs||[]).filter(x=>ALLTABS.includes(x));return t.length?t:['sr']};
@@ -453,7 +471,7 @@ function applySettings(g){
   const sel=light?'#111':g.head;r.setProperty('--sel',sel);r.setProperty('--selink',Math.abs(lum(g.acc)-lum(sel))>.25?g.acc:'#fff');
   r.colorScheme=g.theme||'';// zoom everything except the court canvas: CSS zoom throws off where a pencil touch lands on iPad
   const z=g.zoom&&g.zoom!='1'?g.zoom:'';document.body.style.zoom='';document.querySelectorAll('header,#vRally,#vPass,#vOff,.ctool,.cwrap+.note,dialog').forEach(el=>el.style.zoom=z);
-  document.querySelectorAll('.tm').forEach(e=>e.textContent=g.team||'Team');
+  document.querySelectorAll('.tm').forEach(e=>e.textContent=g.team||'Home');
   const tb=(g.tabs||[]).length?g.tabs:['sr'];
   document.querySelectorAll('#tabs button').forEach(b=>b.hidden=!tb.includes(b.dataset.mode));
   $('tabs').hidden=tb.length<2;
@@ -490,7 +508,14 @@ function save(){
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   queueSync();
 }
-function scoped(){return scope=='set'?S.match.rallies.filter(r=>r.s==S.match.set):S.match.rallies}
+// Showing: 'match' or a set number, like the other screens
+function scoped(){return scope=='match'?S.match.rallies:S.match.rallies.filter(r=>r.s==scope)}
+const sLabel=()=>scope=='match'?'match':'set '+scope;
+function renderScope(){
+  const sets=SETS().filter(n=>n<=S.match.set||S.match.rallies.some(r=>r.s==n));
+  if(scope!='match'&&!sets.includes(scope))scope='match';
+  $('sscope').innerHTML=`<button data-sv="match" aria-pressed="${scope=='match'}">Whole match</button>`+sets.map(n=>`<button data-sv="${n}" aria-pressed="${scope==n}">Set ${n}</button>`).join('');
+}
 
 function renderHead(){
   $('opp').textContent=S.match.opp||'Opponent';
@@ -498,6 +523,7 @@ function renderHead(){
   $('sets').innerHTML=SETS().map(s=>{const c=S.match.rallies.filter(r=>r.s==s).length;return`<button data-s="${s}" aria-pressed="${S.match.set==s}" aria-label="Set ${s}, ${c} rallies">Set ${s}</button>`}).join('');
 }
 function renderStats(){
+  renderScope();
   const c=calc(scoped());
   const T=[
     ['Team pass avg',fmt2(c.avg),band.pass(c.avg),c.n+' passes'],
@@ -534,13 +560,13 @@ function renderTables(){
   const ids=[...new Set([...TS().passers,...rs.filter(r=>r.p!=null).map(r=>r.p)])];
   const rows=ids.map(n=>{const c=calc(rs.filter(r=>r.p==n));return{n,c}}).filter(x=>x.c.n);
   const tc=calc(rs);
-  $('ptitle').textContent=scope=='set'?'Passers, set '+S.match.set:'Passers, match';
-  $('ptable').innerHTML=`<thead><tr><th>Passer</th><th>Passes</th><th>Avg</th><th>Good %</th><th>0s</th></tr></thead><tbody>`+
-    rows.map(({n,c})=>`<tr><td>#${n} ${esc(name(n))}</td><td>${c.n}</td><td class="${band.pass(c.avg)}">${fmt2(c.avg)}</td><td>${fmtPct(c.good)}</td><td>${rs.filter(r=>r.p==n&&r.g===0).length}</td></tr>`).join('')+
-    `<tr><td><b>Team</b></td><td><b>${tc.n}</b></td><td class="${band.pass(tc.avg)}"><b>${fmt2(tc.avg)}</b></td><td><b>${fmtPct(tc.good)}</b></td><td><b>${rs.filter(r=>r.g===0).length}</b></td></tr></tbody>`;
+  $('ptitle').textContent='Passers, '+sLabel();
+  $('ptable').innerHTML=`<thead><tr><th>Passer</th><th>Passes</th><th>Avg</th><th>Good %</th><th>0s</th><th>SO%</th></tr></thead><tbody>`+
+    rows.map(({n,c})=>`<tr><td>#${n} ${esc(name(n))}</td><td>${c.n}</td><td class="${band.pass(c.avg)}">${fmt2(c.avg)}</td><td>${fmtPct(c.good)}</td><td>${rs.filter(r=>r.p==n&&r.g===0).length}</td><td class="${band.so(c.so)}">${fmtPct(c.so)}${c.pts?` <small>${c.w}/${c.pts}</small>`:''}</td></tr>`).join('')+
+    `<tr><td><b>Team</b></td><td><b>${tc.n}</b></td><td class="${band.pass(tc.avg)}"><b>${fmt2(tc.avg)}</b></td><td><b>${fmtPct(tc.good)}</b></td><td><b>${rs.filter(r=>r.g===0).length}</b></td><td class="${band.so(calc(rs.filter(r=>r.p!=null)).so)}"><b>${fmtPct(calc(rs.filter(r=>r.p!=null)).so)}</b>${(q=>q.pts?` <small>${q.w}/${q.pts}</small>`:'')(calc(rs.filter(r=>r.p!=null)))}</td></tr></tbody>`;
   const row=(lab,c,cls)=>`<tr class="${cls||''}"><td>${lab}</td><td>${c.n}</td><td class="${band.pass(c.avg)}">${fmt2(c.avg)}</td><td class="${band.so(c.so)}">${fmtPct(c.so)}</td><td>${fmtPct(c.fbso)}</td><td class="${band.eff(c.eff)}">${fmt3(c.eff)}</td></tr>`;
   const hd=f=>`<thead><tr><th>${f}</th><th>Passes</th><th>Pass avg</th><th>SO%</th><th>FBSO%</th><th>FB eff</th></tr></thead>`;
-  $('rtitle').textContent=scope=='set'?'By rotation, set '+S.match.set:'By rotation, match';
+  $('rtitle').textContent='By rotation, '+sLabel();
   $('rtable').innerHTML=hd('Rot')+'<tbody>'+[1,2,3,4,5,6].map(n=>row((n==curRot()?'▸ ':'')+'R'+n,calc(rs.filter(r=>r.rot==n)))).join('')+'</tbody>';
   $('stable').innerHTML=hd('Set')+'<tbody>'+SETS().filter(n=>n<=S.match.set||S.match.rallies.some(r=>r.s==n)).map(n=>row((n==S.match.set?'▸ ':'')+'Set '+n,calc(S.match.rallies.filter(r=>r.s==n)))).join('')+row('<b>Match</b>',calc(S.match.rallies))+'</tbody>';
   const set=S.match.rallies.map((r,i)=>({...r,i})).filter(r=>r.s==S.match.set).reverse();
@@ -564,8 +590,10 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.s){S.match.set=+d.s;cur.rot=null;save();render();return}
-  if(d.p!=null){cur.p=cur.p==+d.p?null:+d.p;renderEntry();return}
-  if(d.g!=null){cur.g=cur.g===+d.g?null:+d.g;renderEntry();return}
+  if(d.sv){scope=d.sv=='match'?'match':+d.sv;render();return}
+  // a 0 pass (ace / shank) is their point: save the rally as soon as passer and 0 are both picked
+  if(d.p!=null){cur.p=cur.p==+d.p?null:+d.p;if(cur.p!=null&&cur.g===0){cur.a=null;commit(null,0);return}renderEntry();return}
+  if(d.g!=null){cur.g=cur.g===+d.g?null:+d.g;if(cur.g===0&&cur.p!=null){cur.a=null;commit(null,0);return}renderEntry();return}
   if(d.a!=null){const v=d.a=='none'?null:+d.a;cur.a=cur.a===v?undefined:v;renderEntry();return}
   if(d.r!=null){if(cur.a===undefined){toast('Pick an attacker, or No attack');return}
     const M={L:[null,0],W:[null,1],'-1':[-1,0],'0L':[0,0],'0W':[0,1],'1':[1,1]}[d.r];commit(M[0],M[1]);return}
@@ -583,8 +611,7 @@ $('undo').onclick=()=>{
   render();
 };
 $('clear').onclick=()=>{cur={p:null,g:null,a:undefined,rot:null};render()};
-$('scMatch').onclick=()=>{scope='match';$('scMatch').setAttribute('aria-pressed',true);$('scSet').setAttribute('aria-pressed',false);render()};
-$('scSet').onclick=()=>{scope='set';$('scMatch').setAttribute('aria-pressed',false);$('scSet').setAttribute('aria-pressed',true);render()};
+
 $('copy').onclick=async()=>{
   const lines=['Set\tRotation\tPass #\tGrade\tAttack\tResult\tSO',...S.match.rallies.map(r=>[r.s,r.rot??'',r.miss?'Missed serve':r.p??'',r.g??'',r.a??'',r.r??'',won(r)??''].join('\t'))];
   try{await navigator.clipboard.writeText(lines.join('\n'));toast('Copied '+S.match.rallies.length+' rallies')}catch(e){toast('Copy was blocked by the browser')}
@@ -652,11 +679,30 @@ async function loadMatchList(){
   const sel=$('mList');
   const opt=m=>`<option value="${esc(m.id)}">${esc(m.date||'')} ${esc(m.opp||'No opponent')} (${(m.rallies||[]).length} rallies)${m.id==S.match.id?' – open now':''}</option>`;
   const show=()=>{const def=S.team.seasons[0].id;const mine=remoteMatches.filter(m=>(m.season||def)==draft.season).sort((a,b)=>(b.date||'').localeCompare(a.date||''));sel.innerHTML=mine.map(opt).join('')||'<option disabled>No saved matches this season yet</option>'};
-  remoteMatches=[...new Map([...Object.values(S.archive),S.match].map(m=>[m.id,m])).values()];show();
+  remoteMatches=[...new Map([...Object.values(S.archive),S.match].map(m=>[m.id,m])).values()].filter(m=>!isDel(m.id));show();
   remoteMatches=await allMatches();show();
 }
 $('openM').onclick=()=>{const m=remoteMatches.find(x=>x.id==$('mList').value);if(!m||m.id==S.match.id)return;archive();S.match=JSON.parse(JSON.stringify(m));mOpp=m.opp;oppUI();$('fDate').value=m.date;if(!S.match.season)S.match.season=draft.season;cur={p:null,g:null,a:undefined,rot:null};try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}render();toast('Opened '+(m.opp||'match'))};
 $('setupBtn').onclick=openSetup;
+// delete a match everywhere: its serve-receive, passing, offense and court docs, plus local copies
+const isDel=id=>(S.team.delM||[]).includes(id);
+$('delM').onclick=()=>{
+  const b=$('delM'),id=$('mList').value,m=remoteMatches.find(x=>x.id==id);
+  if(!m){toast('Pick a match first');return}
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete match'}},3000);return}
+  delete b.dataset.sure;b.textContent='Delete match';
+  S.team.delM=[...new Set([...(S.team.delM||[]),id])];S.team.updated=Date.now();
+  if(draft)draft.delM=S.team.delM.slice();
+  [S.archive,S.passArchive,S.offArchive,S.courtArchive].forEach(a=>{if(a)delete a[id]});
+  if(S.pass?.id==id)S.pass=null;if(S.off?.id==id)S.off=null;if(S.court?.id==id)S.court=null;
+  if(S.match.id==id){clearTimeout(timer);clearTimeout(pTimer);clearTimeout(oTimer);clearTimeout(cTimer);dirty=pDirty=oDirty=cDirty=false;
+    S.match=newMatch();S.match.season=draft?draft.season:S.team.season;mOpp='';oppUI();$('fDate').value=S.match.date;cur={p:null,g:null,a:undefined,rot:null};oc={c:{},a:undefined,note:null,rot:null};pc={t:null,p:null}}
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  syncTeam();
+  if(db)['matches/','passing/','offense/','court/'].forEach(p=>{chain=chain.then(()=>db.doc(p+id).delete()).catch(()=>{})});
+  remoteMatches=remoteMatches.filter(x=>x.id!=id);loadMatchList();render();
+  toast('Deleted '+(m.opp||'match')+(m.date?' '+m.date:''));
+};
 const PRESETS=[['Black & gold','#0b0b0b','#ffc904'],['Navy & orange','#0c2340','#f56600'],['Maroon & gold','#5a0f1c','#f2b705'],['Royal & white','#0a3d91','#ffffff'],['Green & gold','#154734','#ffc72c'],['Black & red','#111111','#d50032'],['Purple & gold','#2e1a47','#fdb927'],['Light & blue','#f4f4f4','#0057b8']];
 const CUTROWS=[['pass','Pass avg',2],['so','SO%',3],['eff','First ball eff',3],['oso','Opp SO%: red above, green below',3],['oeff','Opp attack eff: red above, green below',3]];
 let gd;
@@ -688,7 +734,7 @@ $('gGr').onchange=e=>{const i=e.target.dataset.gg;if(i!=null)gd.grades[+i]=e.tar
 $('gdlg').addEventListener('close',()=>render());
 $('gForm').addEventListener('submit',e=>{
   if(e.submitter?.value!='ok')return;
-  gd.team=gd.team.trim()||'Team';gd.hide=ALLTABS.filter(x=>!gd.tabs.includes(x));if(S.match.set>gd.sets)S.match.set=gd.sets;
+  gd.team=gd.team.trim()||'Home';gd.hide=ALLTABS.filter(x=>!gd.tabs.includes(x));if(S.match.set>gd.sets)S.match.set=gd.sets;
   if(gd.open&&gd.open!='last'&&gd.tabs.includes(gd.open))mode=gd.open;
   for(const k in gd.cut){const [a,b]=gd.cut[k];if(a>b)gd.cut[k]=[b,a]}
   S.team.settings=gd;S.team.updated=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(x){}syncTeam();render();toast('Settings saved');
@@ -702,7 +748,7 @@ async function allMatches(){
   if(db){try{const q=await db.collection('matches').get();q.docs.forEach(d=>{const m=d.data();if(m&&m.id)map.set(m.id,m)})}catch(e){}}
   for(const m of Object.values(S.archive))if(!map.has(m.id)||(map.get(m.id).updated||0)<(m.updated||0))map.set(m.id,m);
   map.set(S.match.id,S.match);
-  return[...map.values()];
+  return[...map.values()].filter(m=>!isDel(m.id));
 }
 let rep={ms:[],player:'',off:new Set()};
 function pstat(prs,ars){
@@ -755,7 +801,10 @@ $('pSeasons').onchange=e=>{const v=e.target.value;e.target.checked?rep.off.delet
 $('pCopy').onclick=async()=>{try{await navigator.clipboard.writeText(repText('\t'));toast('Copied '+rep.player+'’s report')}catch(e){toast('Copy was blocked by the browser')}};
 let dl=null;
 $('pDl').onclick=async()=>{if(!dl)return;try{await dl.save({filename:(rep.player||'player').replace(/[^\w -]/g,'')+(repKind=='pass'?' passing chart.csv':' serve receive.csv'),data:repText(',')})}catch(e){toast('Download was cancelled')}};
-(async()=>{try{dl=await claude.use('downloads');if(dl){$('pDl').hidden=false;$('cPng').hidden=false}}catch(e){}})();
+(async()=>{try{dl=typeof claude!='undefined'?await claude.use('downloads'):null}catch(e){}
+  // hosted outside Claude (e.g. GitHub Pages): save files with a normal browser download
+  if(!dl&&typeof claude=='undefined')dl={save:async({filename,data})=>{const bl=data instanceof Blob?data:new Blob([data],{type:'text/csv'}),u=URL.createObjectURL(bl),el=document.createElement('a');el.href=u;el.download=filename;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}};
+  if(dl){$('pDl').hidden=false;$('cPng').hidden=false}})();
 
 // ===== Passing chart (both teams), shares seasons, roster and match with serve receive =====
 let mode='sr';
@@ -810,8 +859,10 @@ function pRender(){
   const up=TS().passers.slice();if(pc.t=='u'&&pc.p!=null&&!up.includes(pc.p))up.push(pc.p);
   $('xuPass').innerHTML=up.map(n=>pb('u',n,pName(n))).join('')+`<button class="big alt" id="xotherP"><span class="n">+</span><span class="nm">Other</span></button>`;
   $('xoPass').innerHTML=S.pass.oppRoster.map(p=>pb('o',p.n,p.name)).join('')+`<button class="big alt" id="addO"><span class="n">+ #</span><span class="nm">Add jersey</span></button>`;
-  $('xgrades').innerHTML=[0,1,2,3].map(g=>`<button class="big" data-xg="${g}"><span class="n">${g}</span><span class="nm">${GL(g)}</span></button>`).join('');
-  $('xpending').innerHTML=`<span class="chip on">Set ${S.match.set}</span><span class="chip ${pc.p!=null?'on':''}">${pc.p!=null?(pc.t=='u'?esc(TM())+' #'+esc(pc.p)+' '+esc(pName(pc.p)):esc(on)+' #'+esc(pc.p)):'Pick a passer'}</span><span class="chip">Grade</span>`;
+  {const sel=pc.p!=null?rs.filter(r=>r.t==pc.t&&r.p==pc.p):null;
+   $('xzones').innerHTML=[4,3,2,5,6,1].map(z=>{const c=sel?pcalc(sel.filter(r=>r.z==z)):null;return`<button data-xz="${z}" aria-label="Zone ${z}"${pc.g==null?' class="dim"':''}><span>${z}</span><small>${c&&c.n?fmt2(c.avg)+' avg · '+c.n:'&nbsp;'}</small></button>`}).join('');}
+  $('xgrades').innerHTML=[0,1,2,3].map(g=>`<button class="big" data-xg="${g}" aria-pressed="${pc.g===g}"><span class="n">${g}</span><span class="nm">${GL(g)}</span></button>`).join('');
+  $('xpending').innerHTML=`<span class="chip on">Set ${S.match.set}</span><span class="chip ${pc.p!=null?'on':''}">${pc.p!=null?(pc.t=='u'?esc(TM())+' #'+esc(pc.p)+' '+esc(pName(pc.p)):esc(on)+' #'+esc(pc.p)):'Pick a passer'}</span><span class="chip ${pc.g!=null?'on':''}">${pc.g!=null?'Grade '+pc.g:'Grade'}</span><span class="chip">Zone</span>`;
   $('xundo').disabled=!(pc.p!=null||P.length);
   const tbl=(t,el,title,label)=>{const rows=pRows(t,rs),tc=pcalc(rs.filter(r=>r.t==t));$(title).textContent=label+' '+pLabel();
     $(el).innerHTML=`<thead><tr><th>Player</th><th>Passes</th><th>Good passes</th><th>Good %</th><th>Avg</th></tr></thead><tbody>`+rows.map(({n,nm,c})=>`<tr><td>#${esc(n)} ${esc(nm)}</td><td>${c.n}</td><td>${c.good}</td><td>${fmtPct(c.pct)}</td><td class="${pband(c.avg)}">${fmt2(c.avg)}</td></tr>`).join('')+`<tr class="sub"><td>Team</td><td>${tc.n}</td><td>${tc.good}</td><td>${fmtPct(tc.pct)}</td><td class="${pband(tc.avg)}">${fmt2(tc.avg)}</td></tr></tbody>`};
@@ -828,17 +879,25 @@ function pRender(){
   $('xstreak').innerHTML=`<div><h4>${esc(TM())}</h4>${sk('u')}</div><div><h4>${esc(on)}</h4>${sk('o')}</div>`;
   $('xctitle').textContent='Good pass % '+pLabel();
   $('xchart').innerHTML=grp('u',TM())+grp('o',on);
+  {const zs=[1,2,3,4,5,6],zc=c=>c.n?`<td class="${pband(c.avg)}">${fmt2(c.avg)} <small>${c.n}</small></td>`:'<td>–</td>';
+   const part=(t,label)=>{const tp=rs.filter(r=>r.t==t);if(!tp.length)return'';
+     return`<tr class="sh"><td colspan="8">${esc(label)}</td></tr>`+pRows(t,rs).map(x=>{const ps=tp.filter(r=>r.p==x.n);return`<tr><td>#${esc(x.n)} ${esc(x.nm)}</td>${zs.map(z=>zc(pcalc(ps.filter(r=>r.z==z)))).join('')}${zc(x.c)}</tr>`}).join('')+`<tr class="sub"><td>Team</td>${zs.map(z=>zc(pcalc(tp.filter(r=>r.z==z)))).join('')}${zc(pcalc(tp))}</tr>`};
+   $('xztitle').textContent='Pass rating by zone '+pLabel();
+   const body=part('u',TM())+part('o',on);
+   $('xztable').innerHTML=`<thead><tr><th>Player</th>${zs.map(z=>`<th>${z}</th>`).join('')}<th>All</th></tr></thead><tbody>${body||'<tr><td class="note" colspan="8">No passes yet.</td></tr>'}</tbody>`;}
   const set=P.map((r,i)=>({...r,i})).filter(r=>r.s==S.match.set).reverse();
   $('xltitle').textContent='Set '+S.match.set+' passes ('+set.length+')';
-  $('xlog').innerHTML=set.length?`<thead><tr><th>#</th><th>Team</th><th>Passer</th><th>Grade</th><th></th></tr></thead><tbody>`+set.map((r,k)=>`<tr><td>${set.length-k}</td><td>${r.t=='u'?esc(TM()):esc(on)}</td><td>#${esc(r.p)} ${esc(r.pn||'')}</td><td>${r.g}</td><td><button data-xdel="${r.i}" aria-label="Delete pass ${set.length-k}">×</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No passes yet this set.</td></tr></tbody>';
+  $('xlog').innerHTML=set.length?`<thead><tr><th>#</th><th>Team</th><th>Passer</th><th>Grade</th><th>Zone</th><th></th></tr></thead><tbody>`+set.map((r,k)=>`<tr><td>${set.length-k}</td><td>${r.t=='u'?esc(TM()):esc(on)}</td><td>#${esc(r.p)} ${esc(r.pn||'')}</td><td>${r.g}</td><td>${r.z??'–'}</td><td><button data-xdel="${r.i}" aria-label="Delete pass ${set.length-k}">×</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No passes yet this set.</td></tr></tbody>';
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.closest('dialog'))return;const d=b.dataset;
   if(d.mode){mode=d.mode;try{localStorage.setItem(LS+'-mode',mode)}catch(e){};render();return}
   if(d.xv){pView=d.xv=='match'?'match':+d.xv;pRender();return}
-  if(d.xt){const v=+d.xp;if(pc.t==d.xt&&pc.p==v)pc={t:null,p:null};else pc={t:d.xt,p:v};pRender();return}
-  if(d.xg!=null){if(pc.p==null){toast('Pick a passer first');return}
-    const g=+d.xg;S.pass.passes.push({s:S.match.set,t:pc.t,p:pc.p,pn:pc.t=='u'?pName(pc.p):oname(pc.p),g,ts:Date.now()});
+  if(d.xt){const v=+d.xp;if(pc.t==d.xt&&pc.p==v)pc={t:null,p:null};else pc={t:d.xt,p:v,g:pc.g};pRender();return}
+  if(d.xg!=null){if(pc.p==null){toast('Pick a passer first');return}pc.g=pc.g===+d.xg?null:+d.xg;pRender();return}
+  // passer, then grade, then zone: tapping the zone (or Save without zone) saves the pass
+  if(d.xz!=null){if(pc.p==null){toast('Pick a passer first');return}if(pc.g==null){toast('Pick the pass grade first');return}
+    const g=pc.g,z=d.xz=='none'?null:+d.xz;S.pass.passes.push({s:S.match.set,t:pc.t,p:pc.p,pn:pc.t=='u'?pName(pc.p):oname(pc.p),g,z,ts:Date.now()});
     {const mine=S.pass.passes.filter(r=>r.t==pc.t&&r.p==pc.p);let k=0;for(let i=mine.length-1;i>=0&&mine[i].g<2;i--)k++;
     toast(k>=3?'Alert: '+(pc.t=='u'?TM():(S.match.opp||'Opp'))+' #'+pc.p+' has '+k+' bad passes in a row':'Saved '+(pc.t=='u'?TM():(S.match.opp||'Opp'))+' #'+pc.p+': '+g)}pc={t:null,p:null};pSave();pRender();return}
   if(d.xdel!=null){const r=S.pass.passes.splice(+d.xdel,1)[0];pSave();pRender();toast('Deleted #'+r.p+' grade '+r.g);return}
@@ -846,11 +905,11 @@ document.addEventListener('click',e=>{
   if(b.id=='addO'){kv='';$('oName').value='';kRender();$('odlg').showModal();return}
 });
 {const o=SET().open;if(o&&o!='last')mode=o;else try{mode=localStorage.getItem(LS+'-mode')||'sr'}catch(e){}}
-$('xundo').onclick=()=>{if(pc.p!=null)pc={t:null,p:null};else if(S.pass.passes.length){const r=S.pass.passes.pop();if(r.s!=S.match.set){S.match.set=r.s;save()}pSave();toast('Undid #'+r.p+' grade '+r.g)}render()};
+$('xundo').onclick=()=>{if(pc.g!=null)pc.g=null;else if(pc.p!=null)pc={t:null,p:null};else if(S.pass.passes.length){const r=S.pass.passes.pop();if(r.s!=S.match.set){S.match.set=r.s;save()}pSave();toast('Undid #'+r.p+' grade '+r.g)}render()};
 $('xclear').onclick=()=>{pc={t:null,p:null};pRender()};
 $('srtN').onclick=()=>{pSort='n';$('srtN').setAttribute('aria-pressed',true);$('srtP').setAttribute('aria-pressed',false);pRender()};
 $('srtP').onclick=()=>{pSort='p';$('srtN').setAttribute('aria-pressed',false);$('srtP').setAttribute('aria-pressed',true);pRender()};
-$('xcopy').onclick=async()=>{const lines=['Set\tTeam\tPasser #\tName\tGrade',...S.pass.passes.map(r=>[r.s,r.t=='u'?TM():(S.match.opp||'Opponent'),r.p,r.pn||'',r.g].join('\t'))];
+$('xcopy').onclick=async()=>{const lines=['Set\tTeam\tPasser #\tName\tGrade\tZone',...S.pass.passes.map(r=>[r.s,r.t=='u'?TM():(S.match.opp||'Opponent'),r.p,r.pn||'',r.g,r.z??''].join('\t'))];
   try{await navigator.clipboard.writeText(lines.join('\n'));toast('Copied '+S.pass.passes.length+' passes')}catch(e){toast('Copy was blocked by the browser')}};
 let kv='';
 function kRender(){
@@ -874,7 +933,7 @@ async function allPassing(){
   const map=new Map();
   if(db){try{const q=await db.collection('passing').get();q.docs.forEach(d=>{const m=d.data();if(m&&m.id)map.set(m.id,m)})}catch(e){}}
   for(const m of Object.values(S.passArchive))if(!map.has(m.id)||(map.get(m.id).updated||0)<(m.updated||0))map.set(m.id,m);
-  map.set(S.pass.id,S.pass);return[...map.values()];
+  map.set(S.pass.id,S.pass);return[...map.values()].filter(m=>!isDel(m.id));
 }
 const PPH=['Season','Date','Opponent','Passes','Good passes','Good pass %','Pass avg','0 passes'];
 const pcells=c=>[c.n,c.good,fmtPct(c.pct),fmt2(c.avg),c.zero];
@@ -900,8 +959,8 @@ function repText(sep){
 }
 $('pKind').onchange=()=>{repKind=$('pKind').value;renderRep()};
 
-// ===== Opponent offense (sheet "UCF - Opp Offense"): on our serve, their set calls, who got set, result =====
-// w = 1 when UCF won the point. Lower is better for UCF, so the colour bands are flipped.
+// ===== Opponent offense (opponent offense sheet): on our serve, their set calls, who got set, result =====
+// w = 1 when we won the point. Lower is better for us, so the colour bands are flipped.
 const oband={so:v=>v==null?'':v>CUT('oso')[1]?'r':v<CUT('oso')[0]?'g':'y',eff:v=>v==null?'':v>CUT('oeff')[1]?'r':v<CUT('oeff')[0]?'g':'y'};
 const POS=['OH','MB','RS','BR','S'];
 const PLAYS={OH:['Shoot','Go','High','Rip','2'],MB:['1','Push','Gap','3','Jet','Tight','Pull','Red','2'],RS:['Zip','Plus','High','Pop','Jet','2'],BR:['Bic','D','White'],S:['Dump']};
@@ -945,10 +1004,20 @@ function oAutoRot(){
 }
 function oUcfRot(){
   const set=S.off.rallies.filter(r=>r.s==S.match.set),last=set[set.length-1];
-  if(!last||last.urot==null)return (S.match.start||{})[S.match.set]||null;
+  if(!last||last.urot==null)return oFirstU(S.match.set);
   return last.w==0?last.urot%6+1:last.urot;
 }
 const oRot=()=>oc.rot??oAutoRot();
+// our rotation on its first serve of a set: the start rotation if we serve first, the next one if we receive first
+function oFirstU(n){const u=(S.match.start||{})[n];if(!u)return null;return (S.off.sets[n]||{}).first=='rec'?u%6+1:u}
+// both teams rotate once per sideout pair, so the first-serve offset holds all set: our R(u+k) always serves into Opp R(o+k)
+function oOppFor(n,ur){const u=oFirstU(n),o=(S.off.sets[n]||{}).oppRot;if(!u||!o)return null;return (o-1+ur-u+12)%6+1}
+function oMuGrid(n){if(oOppFor(n,1)==null)return'';const cur=n==S.match.set?[oUcfRot(),oRot()]:null;
+  return`<div class="mug">${[1,2,3,4,5,6].map(k=>{const o=oOppFor(n,k),on=cur&&cur[0]==k&&cur[1]==o;return`<span class="hc ${on?'cur':''}">${esc(TM())} R${k}<small style="color:inherit">serves into Opp R${o}${on?' · now':''}</small></span>`}).join('')}</div>`}
+function oStrip(n,sm){const u=oFirstU(n);if(oOppFor(n,1)==null)return'';const ks=[0,1,2,3,4,5].map(i=>(u-1+i)%6+1),cur=n==S.match.set?[oUcfRot(),oRot()]:null;
+  const td=(k,v)=>`<td class="${cur&&cur[0]==k&&cur[1]==oOppFor(n,k)?'cur':''}">${v}</td>`;
+  return`<table class="mus ${sm?'sm':''}"><tr><th>${esc(TM())}</th>${ks.map(k=>td(k,k)).join('')}</tr><tr><th>Opp</th>${ks.map(k=>td(k,oOppFor(n,k))).join('')}</tr></table>`}
+function oMatchup(n){const u=oFirstU(n),o=(S.off.sets[n]||{}).oppRot;return u&&o?`${esc(TM())} R${u} serves into Opp R${o}`:''}
 // a "set call" = who was set plus the play she was called on
 const okey=r=>r.a+(r.c?.[r.a]?' '+r.c[r.a]:'');
 const hist=n=>S.off.rallies.filter(r=>r.rot==n&&r.a);
@@ -957,6 +1026,10 @@ const oScoped=()=>oView=='match'?S.off.rallies:S.off.rallies.filter(r=>r.s==oVie
 const oLabel=()=>oView=='match'?'match':'set '+oView;
 const callTxt=r=>POS.filter(p=>r.c&&r.c[p]).map(p=>p+' '+r.c[p]).join(' · ');
 const NOTES=[['ACE','Ace','We aced them · won','p'],['Missed Serve','Missed serve','We missed · they win','m'],['Over Pass','Over pass','tag this rally',''],['Freeball','Freeball','tag this rally','']];
+// subs alert: from 10 subs in the set being entered
+const SUBAL=10;
+function subAl(){const x=S.off?.sets?.[S.match.set],mx=+SET().subs||15;if(!x||(x.subs||0)<SUBAL)return'';
+  return`<div class="al"><b>${esc(TM())} subs: ${x.subs} of ${mx} in set ${S.match.set}</b><div class="d">${mx-x.subs>0?(mx-x.subs)+' left':'No subs left'}</div></div>`}
 function oRender(){
   oEnsure();
   $('vOff').hidden=mode!='off';
@@ -974,7 +1047,7 @@ function oRender(){
   const rr=oRot();
   $('orot').innerHTML=[1,2,3,4,5,6].map(n=>`<button data-orot="${n}" aria-pressed="${rr==n}" aria-label="Rotation ${n}">${n}</button>`).join('');
   const ur=oUcfRot();
-  $('orotHint').textContent=(oc.rot!=null?'set by hand for this rally':'moves on by itself after each sideout')+(ur?' · '+TM()+' serving in R'+ur:'');
+  $('orotHint').textContent=(oc.rot!=null?'set by hand for this rally':'moves on by itself after each sideout')+(ur?' · '+TM()+' R'+ur+' serving into Opp R'+rr:'');
   const P=plays();
   $('ocalls').innerHTML=POS.map(p=>`<div class="crow"><span class="pl">${p}</span><div class="cs" role="group" aria-label="${p} call">${(P[p]||[]).map(x=>`<button data-oc="${esc(x)}" data-pos="${p}" aria-pressed="${oc.c[p]==x}">${esc(x)}</button>`).join('')}</div></div>`).join('');
   $('oatt').innerHTML=POS.map(p=>`<button class="big" data-oa="${p}" aria-pressed="${oc.a==p}"><span class="n">${p}</span><span class="nm">${esc(oc.c[p]||'no call')}</span></button>`).join('')+`<button class="big alt" data-oa="none" aria-pressed="${oc.a===null}"><span class="n">–</span><span class="nm">No attack</span></button>`;
@@ -995,26 +1068,28 @@ function oRender(){
   const iset=oView=='match'?null:oView,si=oSet(iset||S.match.set),st=(S.match.start||{})[iset||S.match.set];
   // last 10 sets in each opp rotation (whole match), with a 3-in-a-row alert
   {const cur=hist(rr),sk=streak(rr),last10=cur.slice(-10).reverse();
-  const chip=(r,i,n,sm)=>`<span class="hc ${sm?'sm':''} ${i<n?'st':''}">${esc(okey(r))}${sm?'':`<small>Set ${r.s} · ${r.r==1?'kill':r.r==-1?'error':r.r===0?'in play':''}</small>`}</span>`;
+  const chip=(r,i,n,sm)=>`<span class="hc ${sm?'sm':''} ${i<n?'st':''} ${r.r==1?'k':''}" ${r.r==1?'title="Kill"':''}>${esc(okey(r))}${sm&&r.r==1?' ✓':''}${sm?'':`<small>Set ${r.s} · ${r.r==1?'kill':r.r==-1?'error':r.r===0?'in play':''}</small>`}</span>`;
   const tally=Object.entries(last10.reduce((a,r)=>(a[okey(r)]=(a[okey(r)]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${esc(k)} ${v}`).join(' · ');
   $('ohistT').textContent='Last 10 sets, opp R'+rr+' (up now)';
   $('ohist').innerHTML=(sk?`<div class="al"><b>${esc(okey(cur[cur.length-1]))} ${sk} times in a row</b><div class="d">Their last ${sk} sets in R${rr}</div></div>`:'')+
-    (last10.length?`<div class="hchips">${last10.map((r,i)=>chip(r,i,sk)).join('')}</div><p class="note" style="margin:6px 0 10px">Newest first. Most in last 10: ${tally}</p>`:`<p class="note" style="margin:0 0 10px">No sets in R${rr} yet.</p>`)+
+    (last10.length?`<div class="hchips">${last10.map((r,i)=>chip(r,i,sk)).join('')}</div><p class="note" style="margin:6px 0 10px">Newest first. <span class="kkey"></span>Dark = their kill (${last10.filter(r=>r.r==1).length} of ${last10.length}). Most in last 10: ${tally}</p>`:`<p class="note" style="margin:0 0 10px">No sets in R${rr} yet.</p>`)+
     [1,2,3,4,5,6].filter(n=>n!=rr).map(n=>{const h=hist(n),k=streak(n);return`<div class="hrow"><span class="rl">R${n}</span><div class="hchips">${h.slice(-10).reverse().map((r,i)=>chip(r,i,k,1)).join('')||'<span class="note">–</span>'}</div></div>`}).join('');
-  $('oalert').innerHTML=sk?`<div class="al"><b>Opp R${rr}: ${esc(okey(cur[cur.length-1]))} ${sk} times in a row</b><div class="d">Same set call in this rotation, last ${sk} sets</div></div>`:'';}
+  $('oalert').innerHTML=subAl()+(sk?`<div class="al"><b>Opp R${rr}: ${esc(okey(cur[cur.length-1]))} ${sk} times in a row</b><div class="d">Same set call in this rotation, last ${sk} sets</div></div>`:'');}
   $('oinfoT').textContent=iset?'Set '+iset:'All sets';
   const mini=(attr,v)=>`<div class="mini" role="group">${[1,2,3,4,5,6].map(n=>`<button data-${attr}="${n}" aria-pressed="${v==n}">${n}</button>`).join('')}</div>`;
   const ord=v=>v?`<span class="order">${[0,1,2,3,4,5].map(i=>(v-1+i)%6+1).join(' → ')}</span>`:'';
   const chal=`<div class="irow"><span class="lab">Challenges<br><small class="note">whole match</small></span><div>${[['u',esc(TM())],['o',esc(S.match.opp||'Opp')]].map(([t,l])=>`<div class="dots" style="margin-bottom:6px"><span style="min-width:5.5em;font-weight:600">${l}</span>${[1,2,3].map(i=>`<button data-ochal="${t}" data-i="${i}" aria-pressed="${S.off.chal[t]>=i}">${i==3?'5th':i}</button>`).join('')}</div>`).join('')}</div></div>`;
-  if(!iset)$('oinfo').innerHTML=`<div class="scroll"><table><thead><tr><th>Set</th><th>First serve</th><th>${esc(TM())} start</th><th>Opp start</th><th>T/O</th><th>Subs</th></tr></thead><tbody>`+
-    sets.map(n=>{const x=S.off.sets[n]||{},u=(S.match.start||{})[n];return`<tr><td>${n==S.match.set?'▸ ':''}Set ${n}</td><td>${x.first=='srv'?esc(TM())+' serves':x.first=='rec'?esc(TM())+' receives':'–'}</td><td>${u?'R'+u:'–'}</td><td>${x.oppRot?'R'+x.oppRot:'–'}</td><td>${x.to||0} / ${+SET().to||0}</td><td>${x.subs||0} / ${+SET().subs||15}</td></tr>`}).join('')+
-    `</tbody></table></div><p class="note" style="margin:6px 0 12px">Pick a set under Showing to change its details.</p>`+chal;
+  if(!iset)$('oinfo').innerHTML=`<div class="scroll"><table><thead><tr><th>Set</th><th>First serve</th><th>${esc(TM())} start</th><th>Opp start</th><th>Serve matchups</th><th>T/O</th><th>Subs</th></tr></thead><tbody>`+
+    sets.map(n=>{const x=S.off.sets[n]||{},u=(S.match.start||{})[n];return`<tr><td>${n==S.match.set?'▸ ':''}Set ${n}</td><td>${x.first=='srv'?esc(TM())+' serves':x.first=='rec'?esc(TM())+' receives':'–'}</td><td>${u?'R'+u:'–'}</td><td>${x.oppRot?'R'+x.oppRot:'–'}</td><td>${oStrip(n,1)||'–'}</td><td>${x.to||0} / ${+SET().to||0}</td><td class="${(x.subs||0)>=SUBAL?'r':''}">${x.subs||0} / ${+SET().subs||15}</td></tr>`}).join('')+
+    `</tbody></table></div><p class="note" style="margin:6px 0 12px">Pick a set under Showing to change its details.</p>`+
+    chal;
   else $('oinfo').innerHTML=
     `<div class="irow"><span class="lab">First serve</span><div class="dots"><button data-ofirst="srv" aria-pressed="${si.first=='srv'}">${esc(TM())} serves</button><button data-ofirst="rec" aria-pressed="${si.first=='rec'}">${esc(TM())} receives</button></div></div>`+
-    `<div class="irow"><span class="lab">${esc(TM())} start rot</span>${mini('ostart',st)}${ord(st)}</div>`+
-    `<div class="irow"><span class="lab">Opp start rot</span>${mini('oorot',si.oppRot)}${ord(si.oppRot)}</div>`+
+    `<div class="irow"><span class="lab">${esc(TM())} start rot</span>${mini('ostart',st)}</div>`+
+    `<div class="irow"><span class="lab">Opp start rot</span>${mini('oorot',si.oppRot)}</div>`+
+    `<div class="irow"><span class="lab">Serve matchups</span><div>${oMatchup(iset)?oStrip(iset):`<span class="note">Pick first serve, ${esc(TM())} start rot and Opp start rot</span>`}</div></div>`+
     `<div class="irow"><span class="lab">${esc(TM())} timeouts</span><div class="dots">${Array.from({length:+SET().to||0},(_,i)=>i+1).map(i=>`<button data-oto="${i}" aria-pressed="${si.to>=i}" aria-label="Timeout ${i}">T/O</button>`).join('')}</div></div>`+
-    `<div class="irow"><span class="lab">${esc(TM())} subs</span><div class="dots"><button data-osub="-1" aria-label="One less sub">−</button><span class="num" style="font-size:28px;font-weight:800;min-width:3.2em;text-align:center">${si.subs} / ${+SET().subs||15}</span><button data-osub="1" aria-label="One more sub">+</button></div></div>`+
+    `<div class="irow"><span class="lab">${esc(TM())} subs</span><div class="dots"><button data-osub="-1" aria-label="One less sub">−</button><span class="num" style="font-size:28px;font-weight:800;min-width:3.2em;text-align:center${si.subs>=SUBAL?';color:var(--redt);background:var(--red);border-radius:8px':''}">${si.subs} / ${+SET().subs||15}</span><button data-osub="1" aria-label="One more sub">+</button></div></div>`+
     chal;
   // distribution
   const att=rs.filter(r=>r.a);
@@ -1137,7 +1212,8 @@ document.addEventListener('click',e=>{
     oSave();render();return}
   if(d.ofirst){const si=oSet(on);si.first=si.first==d.ofirst?'':d.ofirst;oSave();oRender();return}
   if(d.oto){const si=oSet(on),i=+d.oto;si.to=si.to>=i?i-1:i;oSave();oRender();return}
-  if(d.osub){const si=oSet(on);si.subs=Math.max(0,Math.min(+SET().subs||15,si.subs+ +d.osub));oSave();oRender();return}
+  if(d.osub){const si=oSet(on),was=si.subs;si.subs=Math.max(0,Math.min(+SET().subs||15,si.subs+ +d.osub));oSave();oRender();
+    if(si.subs>=SUBAL&&si.subs>was){const mx=+SET().subs||15;toast('Heads up: '+si.subs+' subs in set '+on+(mx-si.subs>0?', '+(mx-si.subs)+' left':', none left'))}return}
   if(d.ochal){const i=+d.i,t=d.ochal;S.off.chal[t]=S.off.chal[t]>=i?i-1:i;oSave();oRender();return}
   if(d.odel!=null){const r=S.off.rallies.splice(+d.odel,1)[0];oSave();oRender();toast('Deleted rally (opp R'+r.rot+(r.a?', '+r.a:'')+')');return}
   if(d.osrm!=null){S.off.servers.splice(+d.osrm,1);rememberServers();oSave();oRender();return}
@@ -1508,23 +1584,6 @@ setInterval(()=>{if(db&&S.match.id!=subId)subscribe()},1000);
 })();
 render();
 }
-
-$('gBackup').onclick=()=>{
-  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
-  const b=new Blob([JSON.stringify({app:'rally-tracker',v:1,saved:new Date().toISOString(),data:S})],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rally-tracker-backup-'+today()+'.json';
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup saved');
-};
-$('gRestore').onclick=()=>$('gFile').click();
-$('gFile').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{
-    const j=JSON.parse(await f.text()),d=j&&j.data?j.data:j;
-    if(!d||!d.match||!d.team)throw 0;
-    if(!confirm('Replace everything in this app with the backup?'))return;
-    localStorage.setItem(LS,JSON.stringify(d));location.reload();
-  }catch(err){toast('That file is not a backup from this app')}
-};
 </script>
 </body>
 </html>
