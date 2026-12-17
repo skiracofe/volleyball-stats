@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In-match Offense &amp; Serve Receive</title>
+<meta name="claude:search" content="Three screens in one: a serve-receive rally tracker, a passing chart that grades passes 0 to 3 for both teams with good pass % bars, a court whiteboard to draw plays on with a stylus, with draggable player markers, text labels and save as image, and an opponent offense screen with the last ten set calls for the rotation that is up and a three-in-a-row alert and an opponent rotation wheel, that logs, on our serve, the opponent's set call for each hitter, who was set and the result, with set distribution, efficiency by play call and rotation, timeouts, subs, challenges and an opponent server list. A tablet scoring tool for volleyball serve receive. Tap the rotation, passer, pass grade from 0 to 3, attacker and who won the point to log each receive rally, with undo. Live team pass average, good pass percentage, sideout, first-ball sideout and efficiency update by set and by rotation with red, yellow and green cutoffs. Black and gold by default with a settings page for team name, colors, size and cutoffs, large touch buttons, like a stat sheet or scorebook app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#0e0e0e);--card:light-dark(#fff,#1a1a1a);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5d5d5d,#a8a8a8);--line:light-dark(#dcdad3,#2e2e2e);--gold:#ffc904;--black:#0b0b0b;
+--red:light-dark(#ffc7ce,#5a1a22);--redt:light-dark(#9c0006,#ffb3bc);--yel:light-dark(#ffeb9c,#4d4210);--yelt:light-dark(#7a5c00,#ffe27a);--grn:light-dark(#c6efce,#143d22);--grnt:light-dark(#006100,#9ae6ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+header{background:var(--black);color:var(--hink);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+header h1{margin:0;font-size:32px;line-height:1.05;font-weight:800;color:var(--hink)}
+header h1 b{color:var(--gold)}
+.meta{color:var(--hmute);font-size:14px}
+.sp{flex:1}
+.sets{display:flex;gap:6px}
+.sets button,.hbtn{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--hline);background:var(--hbtn);color:var(--hink);font-weight:700;padding:0 12px}
+.sets button[aria-pressed=true]{background:var(--gold);color:var(--onacc);border-color:var(--gold)}
+.hbtn.gold{background:var(--gold);color:var(--onacc);border-color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px 16px;background:var(--black)}
+.tile{border-radius:12px;padding:8px 12px;background:var(--htile);color:var(--hink)}
+.tile .l{font-size:13px;font-weight:600;opacity:.85}
+.tile .v{font-family:"Barlow Condensed",sans-serif;font-size:40px;font-weight:800;line-height:1}
+.tile .s{font-size:13px;opacity:.85}
+.tile.r{background:var(--red);color:var(--redt)}.tile.y{background:var(--yel);color:var(--yelt)}.tile.g{background:var(--grn);color:var(--grnt)}
+.scope{display:flex;gap:6px;align-items:center;padding:0 16px 10px;background:var(--black);color:var(--hmute);font-size:14px;flex-wrap:wrap}
+.scope button{min-height:36px;border-radius:999px;border:1px solid var(--hline);background:transparent;color:var(--hink);padding:0 14px;font-weight:600}
+.scope button[aria-pressed=true]{background:var(--hink);color:var(--black)}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;padding:14px 16px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.tile .v{font-size:34px}}
+@media(max-width:700px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.step{margin-bottom:12px}
+.step h2{margin:0 0 6px;font-size:20px;font-weight:700;display:flex;gap:8px;align-items:baseline}
+.step h2 small{font-family:Barlow,sans-serif;font-size:14px;color:var(--mute);font-weight:500}
+.grid{display:grid;gap:8px}
+.g7{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.big{min-height:64px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 6px;line-height:1.1}
+.big .n{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:800}
+.big .nm{font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.big[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--gold)}
+.big[aria-pressed=true] .nm{color:#ddd}
+.grade .n{font-size:40px}
+.res{min-height:84px}
+.res .n{font-size:40px}
+.res.m{border-color:#e5a3ab}.res.p{border-color:#8fd19e}
+.big.alt{border-style:dashed}
+.pending{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;min-height:44px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:15px}
+.chip.on{background:var(--gold);color:var(--onacc);border-color:var(--gold)}
+.act{min-height:48px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:700;padding:0 18px}
+.act.solid{background:var(--ink);color:var(--bg)}
+.act:disabled{opacity:.35}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.r{background:var(--red);color:var(--redt)}td.y{background:var(--yel);color:var(--yelt)}td.g{background:var(--grn);color:var(--grnt)}
+.log{max-height:340px;overflow:auto}
+.log button{min-height:36px;border:0;background:transparent;color:var(--mute);font-size:20px;padding:0 8px}
+h3{margin:4px 0 8px;font-size:20px}
+.side{display:flex;flex-direction:column;gap:14px}
+.note{font-size:13px;color:var(--mute)}
+dialog{border:0;border-radius:16px;padding:0;max-width:760px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg{padding:16px}
+.dlg h2{margin:0 0 10px;font-size:28px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.row label{display:flex;flex-direction:column;font-size:14px;font-weight:600;gap:4px;flex:1 1 180px}
+input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.roster{display:grid;grid-template-columns:minmax(0,60px) minmax(0,1fr) auto auto auto;gap:6px 8px;align-items:center;max-height:44vh;overflow:auto;padding-right:4px}
+.roster .h{font-size:13px;color:var(--mute);font-weight:600}
+.roster input[type=checkbox]{width:24px;height:24px;min-height:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sel);color:#fff;border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.sync{font-size:13px;color:var(--hmute)}
+.rotrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:1 1 300px}
+.rot button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font:800 26px "Barlow Condensed",sans-serif}
+.rot button[aria-pressed=true]{background:var(--gold);color:var(--onacc);border-color:var(--gold)}
+.g4r{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+td.cur{font-weight:700}
+tr.sub td{font-weight:700;background:var(--bg)}tr.sh td{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;padding-top:14px}
+#pSeasons label{flex-direction:row;align-items:center;gap:8px;flex:0 0 auto;font-weight:600}#pSeasons input{width:22px;height:22px;min-height:0}
+.tabs{display:inline-flex;border:1px solid var(--hline);border-radius:12px;overflow:hidden;margin-top:6px}
+.tabs button{min-height:44px;border:0;background:var(--hbtn);color:var(--hink);font-weight:700;padding:0 16px}
+.tabs button[aria-pressed=true]{background:var(--gold);color:var(--onacc)}
+.pstats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:560px){.pstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile.u{box-shadow:inset 4px 0 0 var(--gold)}.tile.o{box-shadow:inset 4px 0 0 #8f99a6}
+:root{--opp:light-dark(#6b7480,#8f99a6);--track:light-dark(#eceae4,#262626)}
+.pmain{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+@media(max-width:900px){.pmain{grid-template-columns:minmax(0,1fr)}}
+.big.op{border-left:6px solid var(--opp)}
+.big.op[aria-pressed=true]{color:#fff;border-color:#fff}
+.pgrade .big{min-height:84px}.pgrade .n{font-size:44px}
+.chart .grp{font:700 15px Barlow,sans-serif;color:var(--mute);margin:10px 0 4px}
+.chart .grp:first-child{margin-top:0}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 7.2em;gap:8px;align-items:center;min-height:30px;font-size:15px}
+.bar .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{height:20px;background:var(--track);border-radius:4px;overflow:hidden}
+.bar .f{height:100%;background:var(--gold);border-radius:4px 0 0 4px;display:block}
+.bar.o .f{background:var(--opp)}
+.bar.tot{font-weight:700}.bar.tot .tr{height:24px}
+.bar .val{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar .val b{font-family:"Barlow Condensed",sans-serif;font-size:19px}
+.bar .val span{color:var(--mute);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:auto}
+.seg button{min-height:36px;border:0;background:transparent;padding:0 12px;font-weight:600;font-size:14px;font-family:Barlow,sans-serif}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+h3.hx{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:340px}
+.keypad button{min-height:60px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font:800 30px "Barlow Condensed",sans-serif}
+.kshow{font:800 56px "Barlow Condensed",sans-serif;min-height:64px;line-height:64px;border-bottom:3px solid var(--gold);max-width:340px;margin-bottom:10px;text-align:center}
+.olist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.olist span{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 12px;font-weight:700}
+.olist button{min-height:36px;min-width:36px;border:0;background:transparent;color:var(--mute);font-size:20px}
+.streak{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.streak{grid-template-columns:minmax(0,1fr)}}
+.streak h4{margin:0 0 6px;font:700 15px Barlow,sans-serif;color:var(--mute)}
+.al{border-radius:10px;padding:8px 10px;margin-bottom:6px;background:var(--red);color:var(--redt)}
+.al b{font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.al .d{font-size:13px}
+.al.past{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.al.past .d{color:var(--mute)}
+.ok{font-size:14px;color:var(--grnt);background:var(--grn);border-radius:10px;padding:8px 10px}
+textarea{border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;padding:8px 10px;font:inherit;font-size:16px}
+.crow{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.crow .pl{font:800 22px "Barlow Condensed",sans-serif}
+.crow .cs{display:flex;flex-wrap:wrap;gap:6px}
+.crow .cs button{min-height:48px;min-width:56px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:700;padding:0 12px}
+.crow .cs button[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--gold)}
+.irow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.irow .lab{font-weight:700;min-width:7.5em}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{min-height:40px;min-width:40px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:14px;padding:0 8px}
+.dots button[aria-pressed=true]{background:var(--gold);color:var(--onacc);border-color:var(--gold)}
+.mini{display:grid;grid-template-columns:repeat(6,minmax(0,44px));gap:4px}
+.mini button{min-height:40px;border-radius:8px;border:2px solid var(--line);background:var(--bg);font:800 20px "Barlow Condensed",sans-serif}
+.mini button[aria-pressed=true]{background:var(--gold);color:var(--onacc);border-color:var(--gold)}
+.hchips{display:flex;flex-wrap:wrap;gap:6px}
+.hc{border:2px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--bg);font-weight:700;font-size:17px;line-height:1.2}
+.hc small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.hc.st{background:var(--red);color:var(--redt);border-color:var(--redt)}.hc.st small{color:inherit}
+.hc.sm{font-size:14px;padding:2px 7px;border-width:1px}
+.hrow{display:grid;grid-template-columns:3em minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line)}
+.hrow .rl{font:800 19px "Barlow Condensed",sans-serif}
+.order{font:700 17px "Barlow Condensed",sans-serif;color:var(--mute)}
+:root{--hink:#fff;--hmute:#bbb;--hline:rgba(255,255,255,.22);--hbtn:rgba(255,255,255,.09);--htile:rgba(255,255,255,.1);--onacc:#000;--sel:#0b0b0b;--selink:var(--gold)}
+#gTabs label{flex-direction:row;align-items:center;gap:8px;flex:0 0 auto;font-weight:600}#gTabs input{width:22px;height:22px;min-height:0}
+#setBtn{display:inline-flex;align-items:center;justify-content:center;padding:0 10px}#setBtn svg{width:24px;height:24px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.sw button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);display:flex;align-items:center;gap:8px;padding:6px 10px;font-weight:600;text-align:left}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.sw i{display:inline-block;width:30px;height:30px;border-radius:8px;flex:none;border:1px solid var(--line)}
+.cuts{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:center;margin-bottom:6px}
+.cuts input{width:100%}.cuts .h{font-size:13px;color:var(--mute);font-weight:600}
+input[type=color]{padding:2px;width:64px}
+.ctool{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.ctool.c2{background:var(--bg)}
+.cgrp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cb{min-height:44px;min-width:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:700;padding:0 12px}
+.cb[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--gold)}
+#cSizes .cb[aria-pressed=true]{background:var(--bg);color:inherit;border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.cdot{width:44px;height:44px;border-radius:999px;border:3px solid var(--line);padding:0}
+.cdot[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.csz{display:inline-block;border-radius:999px;background:currentColor;vertical-align:middle}
+.cchk{display:flex;align-items:center;gap:6px;font-weight:600;min-height:44px}
+.cchk input{width:22px;height:22px;min-height:0}
+.cwrap{padding:12px 16px;max-width:1400px;margin:0 auto}
+#cCan{display:block;width:100%;border-radius:14px;touch-action:none;background:#cfd8e0;box-shadow:0 0 0 1px var(--line)}
+.wheelbox{max-width:440px;margin:0 auto;--wf:light-dark(#dfe6ee,#24303d);--wb:light-dark(#efe7d8,#2e2a22)}
+#wheel{width:100%;height:auto;display:block;touch-action:manipulation}
+#wheel .wd{cursor:pointer}#wheel .wd path{stroke:var(--card);stroke-width:2.5}
+#wheel .wd:focus-visible path{stroke:var(--gold);stroke-width:4}
+#wheel .pl{transition:transform .6s ease;transform-origin:0 0}
+@media(prefers-reduced-motion:reduce){#wheel .pl{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="meta" style="font-weight:600;color:var(--gold)">In-match <span class="tm">Team</span> Offense &amp; Serve Receive</div><h1><b class="tm" style="color:var(--gold)">Team</b> vs <span id="opp">Opponent</span></h1><div class="tabs" id="tabs" role="group" aria-label="Screen"><button data-mode="sr" aria-pressed="true">Serve receive</button><button data-mode="pass" aria-pressed="false">Passing chart</button><button data-mode="off" aria-pressed="false">Opp offense</button><button data-mode="court" aria-pressed="false">Court</button></div></div>
+  <span class="meta" id="date"></span>
+  <span class="sp"></span>
+  <div class="sets" id="sets" role="group" aria-label="Set"></div>
+  <button class="hbtn" id="repBtn">Player report</button>
+  <button class="hbtn" id="setupBtn">Match setup</button>
+  <button class="hbtn" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+</header>
+<div id="vRally">
+<section class="stats" id="stats" aria-live="polite"></section>
+<div class="scope"><span>Showing</span><button id="scMatch" aria-pressed="true">Whole match</button><button id="scSet" aria-pressed="false">This set</button><span class="sp"></span><span class="sync" id="sync">Saved on this iPad</span></div>
+<main>
+  <section class="panel" aria-label="Rally entry">
+    <div class="pending" id="pending"></div>
+    <div class="step"><h2>Rotation <small id="rotHint">moves on by itself after each point we win</small></h2><div class="rotrow"><div class="rot" id="rot" role="group" aria-label="Rotation"></div><button class="act" id="missed">Opp missed serve</button></div></div>
+    <div class="step"><h2>Passer <small>tap who took the serve</small></h2><div class="grid g7" id="passers"></div></div>
+    <div class="step"><h2>Pass grade</h2><div class="grid g4 grade" id="grades"></div></div>
+    <div class="step"><h2>Attacker <small>first-ball attack</small></h2><div class="grid g7" id="attackers"></div></div>
+    <div class="step"><h2>Result <small>who won the point? tapping saves the rally</small></h2><div class="grid g4r" id="results"></div></div>
+    <div class="row" style="margin:0"><button class="act" id="undo">Undo</button><button class="act" id="clear">Clear entry</button></div>
+  </section>
+  <div class="side">
+    <section class="panel"><h3 id="ptitle">Passers</h3><div class="scroll"><table id="ptable"></table></div></section>
+    <section class="panel"><h3 id="rtitle">By rotation</h3><div class="scroll"><table id="rtable"></table></div></section>
+    <section class="panel"><h3>By set</h3><div class="scroll"><table id="stable"></table></div></section>
+    <section class="panel"><h3 id="ltitle">Rallies</h3><div class="log"><table id="log"></table></div>
+      <div class="row" style="margin:10px 0 0"><button class="act" id="copy">Copy as spreadsheet rows</button></div>
+      <p class="note">Copy pastes straight into Excel: Set, Rotation, Pass #, Grade, Attack, Result, SO (1 won, 0 lost).</p>
+    </section>
+  </div>
+</main>
+</div>
+<div id="vPass" hidden>
+<section class="stats pstats" id="xstats" aria-live="polite"></section>
+<div class="scope"><span>Showing</span><span id="xscope" style="display:flex;gap:6px;flex-wrap:wrap"></span><span class="sp"></span><span class="sync" id="xsync"></span></div>
+<main class="pmain">
+  <section class="panel" aria-label="Pass entry">
+    <div class="pending" id="xpending"></div>
+    <div class="step"><h2><span><span class="tm">Team</span> passers</span></h2><div class="grid g7" id="xuPass"></div></div>
+    <div class="step"><h2>Pass grade <small>tapping a grade saves the pass</small></h2><div class="grid g4 pgrade" id="xgrades"></div></div>
+    <div class="step"><h2><span id="xoHead">Opponent passers</span> <small>add a jersey the first time she passes</small></h2><div class="grid g7" id="xoPass"></div></div>
+    <div class="row" style="margin:0"><button class="act" id="xundo">Undo</button><button class="act" id="xclear">Clear</button></div>
+  </section>
+  <div class="side">
+    <section class="panel" aria-live="polite"><h3>Bad-pass streaks <small class="note" style="font-family:Barlow,sans-serif;font-weight:500">3 or more 0s and 1s in a row, whole match</small></h3><div class="streak" id="xstreak"></div></section>
+    <section class="panel"><h3 id="xutitle">Team</h3><div class="scroll"><table id="xutable"></table></div></section>
+    <section class="panel"><h3 class="hx"><span id="xctitle">Good pass %</span><span class="seg" role="group" aria-label="Sort chart"><button id="srtN" aria-pressed="true">By jersey</button><button id="srtP" aria-pressed="false">By good %</button></span></h3><div class="chart" id="xchart"></div><p class="note" style="margin:8px 0 0">Good pass = grade 2 or 3.</p></section>
+    <section class="panel"><h3 id="xotitle">Opponent</h3><div class="scroll"><table id="xotable"></table></div></section>
+    <section class="panel"><h3 id="xltitle">Passes</h3><div class="log"><table id="xlog"></table></div>
+      <div class="row" style="margin:10px 0 0"><button class="act" id="xcopy">Copy as spreadsheet rows</button></div>
+      <p class="note">Pastes straight into Excel: Set, Team, Passer #, Name, Grade.</p>
+    </section>
+  </div>
+</main>
+</div>
+<div id="vOff" hidden>
+<section class="stats" id="ostats" aria-live="polite"></section>
+<div class="scope"><span>Showing</span><span id="oscope" style="display:flex;gap:6px;flex-wrap:wrap"></span><span class="sp"></span><span class="sync" id="osync"></span></div>
+<main>
+  <section class="panel" aria-label="Offense entry">
+    <div class="pending" id="opending"></div><div id="oalert" aria-live="assertive"></div>
+    <div class="step"><h2><span id="orotH">Opp rotation</span> <small id="orotHint">moves on by itself after each sideout</small></h2><div class="rotrow"><div class="rot" id="orot" role="group" aria-label="Rotation"></div></div></div>
+    <div class="step"><h2>Their set calls <small>tap the play each hitter was called on (optional)</small></h2><div id="ocalls"></div></div>
+    <div class="step"><h2>Their attack <small>who their setter set</small></h2><div class="grid" id="oatt" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))"></div></div>
+    <div class="step"><h2>Result <small>their attack, and who won the point? tapping saves the rally</small></h2><div class="grid g4r" id="ores"></div></div>
+    <div class="step"><h2>Our serve <small>Ace and Missed serve save right away</small></h2><div class="grid g4" id="onotes"></div></div>
+    <div class="row" style="margin:0"><button class="act" id="oundo">Undo</button><button class="act" id="oclear">Clear entry</button><span class="sp"></span><button class="act" id="oplays">Edit play calls</button></div>
+    <div class="step" style="margin-top:16px"><h2><span id="wT">Opp rotation wheel</span> <small id="wSub">tap a slice to enter a jersey</small></h2>
+      <div class="wheelbox"><svg id="wheel" viewBox="-120 -142 240 262" role="group" aria-label="Opponent rotation wheel"></svg></div>
+      <div class="row" style="margin:8px 0 0;justify-content:center" id="wBtns"></div>
+    </div>
+  </section>
+  <div class="side">
+    <section class="panel" aria-live="polite"><h3 id="ohistT">Last 10 sets</h3><div id="ohist"></div></section>
+    <section class="panel"><h3 id="oinfoT">Set 1</h3><div id="oinfo"></div></section>
+    <section class="panel"><h3 id="odistT">Set distribution</h3><div class="chart" id="odist"></div><p class="note" style="margin:8px 0 0">Share of their attacks by position, with kills, errors and efficiency.</p></section>
+    <section class="panel"><h3 id="ocallT">By set call</h3><div class="scroll"><table id="ocall"></table></div><p class="note" style="margin:8px 0 0">Called = times the play was called. Set = times the ball went to it.</p></section>
+    <section class="panel"><h3 id="orotT">By opp rotation</h3><div class="scroll"><table id="orott"></table></div></section>
+    <section class="panel"><h3>By set</h3><div class="scroll"><table id="oset"></table></div></section>
+    <section class="panel"><h3 class="hx"><span id="osrvT">Opponent servers</span><button class="act" id="osrvAdd" style="margin-left:auto;min-height:40px">Add server</button></h3><div class="scroll"><table id="osrv"></table></div><p class="note" style="margin:8px 0 0">Kept for this opponent, so a rematch this season starts with them.</p></section>
+    <section class="panel"><h3 id="olT">Rallies</h3><div class="log"><table id="olog"></table></div>
+      <div class="row" style="margin:10px 0 0"><button class="act" id="ocopy">Copy as spreadsheet rows</button></div>
+      <p class="note">Pastes straight into Excel in the sheet's order: Set, Opp rot, OH, MB, RS, BR, S, Attack, Result, SO (1 = they sided out), Notes.</p>
+    </section>
+  </div>
+</main>
+</div>
+<div id="vCourt" hidden>
+<div class="ctool" role="toolbar" aria-label="Drawing tools">
+  <div class="cgrp" id="cTools" role="group" aria-label="Tool"></div>
+  <div class="cgrp" id="cCols" role="group" aria-label="Color"></div>
+  <div class="cgrp" id="cSizes" role="group" aria-label="Size"></div>
+  <div class="cgrp"><button class="cb" id="cUndo" aria-label="Undo">↶ Undo</button><button class="cb" id="cRedo" aria-label="Redo">↷ Redo</button><button class="cb" id="cClear">Clear</button><button class="cb" id="cPlay" aria-pressed="false">▶ Play</button><button class="cb" id="cHype" aria-pressed="false" aria-label="Go be awesome" title="GO BE AWESOME!!!"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14.5s1.5 2.5 4 2.5 4-2.5 4-2.5"/><circle cx="9" cy="9.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r="1.2" fill="currentColor" stroke="none"/></svg></button></div>
+</div>
+<div class="ctool c2">
+  <div class="cgrp" id="cBoards" role="group" aria-label="Boards"></div>
+  <span class="sp"></span>
+  <div class="cgrp" id="cView" role="group" aria-label="Court view"></div>
+  <div class="cgrp" role="group" aria-label="Players"><button class="cb" id="cUs">+ <span class="tm">Team</span> 6</button><button class="cb" id="cThem">+ Opp 6</button><button class="cb" id="cOne">+ Player</button><button class="cb" id="cNoP">Remove players</button></div>
+  <button class="cb" id="cPng" hidden>Save image</button>
+  <label class="cchk"><input type="checkbox" id="cPencil"> Pencil only</label>
+  <label class="cchk"><input type="checkbox" id="cPress"> Pressure</label>
+</div>
+<div class="cwrap" id="cWrap"><canvas id="cCan" aria-label="Volleyball court drawing area"></canvas></div>
+<p class="note" style="padding:0 16px 16px">Drawings save with this match. Move: drag a player or text, tap one to rename or delete it. Text: tap the court to add a label. Eraser removes any line or text it touches. The smiley button flashes a message over the court until you tap it again. Pencil only stops your palm or finger from drawing (fingers can still move players).</p>
+</div>
+<dialog id="ctdlg"><form class="dlg" method="dialog" id="ctForm">
+  <h2 id="ctH">Text</h2>
+  <div class="row"><label><span id="ctL">Text</span><input id="ctIn" autocomplete="off" maxlength="40"></label></div>
+  <div class="row" id="ctSide" role="group" aria-label="Team"></div>
+  <div class="row" style="justify-content:flex-end;margin:10px 0 0"><button type="button" class="act" id="ctDel">Delete</button><button type="button" class="act" id="ctCancel">Cancel</button><button class="act solid" value="ok">Save</button></div>
+</form></dialog>
+<dialog id="wdlg"><form class="dlg" method="dialog" id="wForm" style="max-width:380px">
+  <h2 id="wdH">Zone</h2>
+  <div class="kshow" id="wShow">#</div>
+  <div class="keypad" id="wPad"></div>
+  <label class="cchk" style="margin-top:10px"><input type="checkbox" id="wSet"> This player is the setter</label>
+  <div class="row" style="justify-content:flex-end;margin:10px 0 0"><button type="button" class="act" id="wClr">Empty slice</button><button type="button" class="act" id="wCancel">Cancel</button><button class="act solid" value="ok">Save</button></div>
+</form></dialog>
+<dialog id="sdlg"><form class="dlg" method="dialog" id="sForm">
+  <h2>Opponent server</h2>
+  <div class="row"><label>Jersey #<input id="sNum" inputmode="numeric" autocomplete="off"></label><label>Position<select id="sPos"></select></label></div>
+  <div class="row"><label>Serve<select id="sType"></select></label></div>
+  <div class="row" style="justify-content:flex-end;margin:10px 0 0"><button type="button" class="act" id="sCancel">Cancel</button><button class="act solid" value="ok">Save</button></div>
+</form></dialog>
+<dialog id="pldlg"><form class="dlg" method="dialog" id="plForm">
+  <h2>Play calls</h2>
+  <p class="note" style="margin:0 0 10px">One list per position, separated by commas. These are the buttons in Set calls. Starts from the sheet's dropdowns.</p>
+  <div id="plRows"></div>
+  <div class="row" style="justify-content:flex-end;margin:10px 0 0"><button type="button" class="act" id="plReset">Back to sheet's lists</button><button type="button" class="act" id="plCancel">Cancel</button><button class="act solid" value="ok">Save</button></div>
+</form></dialog>
+<dialog id="odlg"><form class="dlg" method="dialog" id="oForm">
+  <h2>Opponent passer</h2>
+  <div class="kshow" id="kshow" aria-live="polite">#</div>
+  <div class="keypad" id="keypad"></div>
+  <div class="row" style="margin-top:10px;max-width:340px"><label>Name or note (optional)<input id="oName" autocomplete="off" placeholder="e.g. Libero, OH 1"></label></div>
+  <h3 style="font-size:17px">On the list for this match</h3>
+  <div class="olist" id="olist"></div>
+  <p class="note" style="margin-top:0">Numbers are kept for this opponent, so a rematch this season starts with them already here. Removing a number keeps any passes already graded.</p>
+  <div class="row" style="justify-content:flex-end;margin:10px 0 0"><button type="button" class="act" id="oCancel">Cancel</button><button class="act solid" id="oAdd" value="ok">Add and select</button></div>
+</form></dialog>
+
+<dialog id="dlg"><form class="dlg" method="dialog" id="setupForm">
+  <h2>Match setup</h2>
+  <h3>Season</h3>
+  <div class="row"><select id="fSeason" style="flex:1 1 200px" aria-label="Season"></select><button type="button" class="act" id="newS">New season</button><button type="button" class="act" id="delS">Delete season</button></div>
+  <div class="row">
+    <label>Season name<input id="fSName" autocomplete="off"></label>
+    <label style="flex-basis:100%">Opponents this season, one per line<textarea id="fOpps" rows="6" style="font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;padding:8px 10px"></textarea></label>
+  </div>
+  <h3>This match</h3>
+  <div class="row">
+    <label>Opponent<select id="fOpp"></select></label>
+    <label>Date<input id="fDate" type="date"></label>
+  </div>
+  <h3>Roster for this season</h3>
+  <p class="note" style="margin:0 0 8px">A new season starts with a copy of the season you were on. Tick who shows up as passer buttons and as attackers. Anyone can be both. A player is matched across seasons by name, so keep the spelling the same even if her number changes.</p>
+  <div class="roster" id="roster"></div>
+  <div class="row" style="margin-top:10px"><button type="button" class="act" id="addP">Add player</button></div>
+  <h3>Matches this season</h3>
+  <div class="row"><select id="mList" style="flex:1 1 240px"></select><button type="button" class="act" id="openM">Open</button><button type="button" class="act" id="newM">Start new match</button></div>
+  <div class="row" style="justify-content:flex-end;margin:14px 0 0"><button class="act solid" id="saveSetup" value="ok">Done</button></div>
+</form></dialog>
+<dialog id="pdlg" style="max-width:980px"><form class="dlg" method="dialog">
+  <h2>Player report</h2>
+  <div class="row"><label>Player<select id="pName"></select></label><label>Report<select id="pKind"><option value="sr">Serve receive</option><option value="pass">Passing chart</option></select></label></div>
+  <div class="row" id="pSeasons" role="group" aria-label="Seasons"></div>
+  <div class="scroll"><table id="pTable"></table></div>
+  <p class="note" id="pNote"></p>
+  <div class="row" style="justify-content:flex-end;margin:10px 0 0"><button type="button" class="act" id="pCopy">Copy for Excel</button><button type="button" class="act" id="pDl" hidden>Download CSV</button><button class="act solid">Close</button></div>
+</form></dialog>
+<dialog id="gdlg"><form class="dlg" method="dialog" id="gForm">
+  <h2>Settings</h2>
+  <p class="note" style="margin:0 0 10px">Saved with the team, so every iPad using this app gets the same settings.</p>
+  <h3>Home team</h3>
+  <div class="row"><label>Team name, shown across the app<input id="gTeam" autocomplete="off" maxlength="24"></label></div>
+  <h3>Colors</h3>
+  <div class="sw" id="gSw" role="group" aria-label="Color presets"></div>
+  <div class="row"><label style="flex:0 0 auto">Header<input type="color" id="gHead"></label><label style="flex:0 0 auto">Accent<input type="color" id="gAcc"></label><label>Light or dark<select id="gTheme"><option value="">Follow the iPad</option><option value="light">Always light</option><option value="dark">Always dark</option></select></label></div>
+  <h3>Size</h3>
+  <div class="row"><label>Text and button size<select id="gZoom"><option value="1">Normal</option><option value="1.1">Large</option><option value="1.2">Extra large</option><option value="0.9">Compact</option></select></label></div>
+  <h3>Screens</h3>
+  <div class="row" id="gTabs" role="group" aria-label="Screens to show"></div>
+  <div class="row"><label>Open the app on<select id="gOpen"><option value="last">The screen used last on this iPad</option><option value="sr">Serve receive</option><option value="pass">Passing chart</option><option value="off">Opp offense</option><option value="court">Court</option></select></label></div>
+  <h3>Match format</h3>
+  <div class="row"><label>Sets per match<select id="gSets"><option value="5">5</option><option value="3">3</option></select></label><label>Timeouts per set<input id="gTo" inputmode="numeric"></label><label>Subs per set<input id="gSubs" inputmode="numeric"></label></div>
+  <h3>Pass grade labels</h3>
+  <div class="row" id="gGr"></div>
+  <h3>Color cutoffs</h3>
+  <p class="note" style="margin:0 0 8px">Below the red number shows red, above the green number shows green, in between is yellow. For the opponent, high is bad for us, so it is flipped.</p>
+  <div class="cuts" id="gCuts"></div>
+  <div class="row" style="margin:14px 0 0"><button type="button" class="act" id="gBackup">Back up data</button><button type="button" class="act" id="gRestore">Restore data</button><input type="file" id="gFile" accept="application/json,.json" hidden></div>
+  <p class="note" style="margin:6px 0 0">Data is stored in this browser only. Back up to a file before clearing Safari data or switching devices.</p>
+  <div class="row" style="justify-content:flex-end;margin:14px 0 0"><button type="button" class="act" id="gReset">Back to defaults</button><button type="button" class="act" id="gCancel">Cancel</button><button class="act solid" value="ok">Save</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+if(typeof claude==='undefined'){window.claude={use:async()=>null}}
+{
+const ROSTER=[[1,'Player 1'],[2,'Player 2'],[3,'Player 3'],[4,'Player 4'],[5,'Player 5'],[6,'Player 6'],[7,'Player 7'],[8,'Player 8'],[9,'Player 9'],[10,'Player 10'],[11,'Player 11'],[12,'Player 12']].map(([n,name])=>({n,name}));
+const OPPS=['Opponent A','Opponent B','Opponent C'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const newMatch=()=>({id:'m'+Date.now().toString(36),season:S?.team?.season,opp:'',date:today(),set:1,start:{},rallies:[],updated:Date.now()});
+const LS='volley-rally-v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!S||!S.match)S={team:{roster:ROSTER,passers:[2,5,9,10,11,12,14],attackers:ROSTER.map(p=>p.n),updated:0},match:newMatch()};
+// seasons: each has its own opponent list; first one is built from the sheet's list
+function ensureSeasons(t){
+  if(!t.seasons||!t.seasons.length){t.seasons=[{id:'s2026',name:'2026 season',opps:OPPS.slice()}];t.season='s2026'}
+  if(!t.seasons.some(x=>x.id==t.season))t.season=t.seasons[0].id;
+  // each season keeps its own roster; older saves had one shared roster
+  for(const z of t.seasons){
+    if(!z.roster){z.roster=JSON.parse(JSON.stringify(t.roster||ROSTER));z.passers=(t.passers||[2,5,9,10,11,12,14]).slice();z.attackers=(t.attackers||z.roster.map(p=>p.n)).slice()}
+    z.passers=z.passers||[];z.attackers=z.attackers||[];z.opps=z.opps||[];z.oppRosters=z.oppRosters||{};
+  }
+  delete t.roster;delete t.passers;delete t.attackers;
+}
+ensureSeasons(S.team);
+S.archive=S.archive||{};
+const archive=()=>{if(S.match.rallies.length)S.archive[S.match.id]=JSON.parse(JSON.stringify(S.match))};
+if(!S.match.season)S.match.season=S.team.season;
+const seasonOf=id=>S.team.seasons.find(x=>x.id==id);
+let scope='match';
+let cur={p:null,g:null,a:undefined,rot:null};
+let db=null;
+
+const TS=()=>seasonOf(S.match.season)||S.team.seasons[0];
+const name=n=>(TS().roster.find(p=>p.n==n)||{}).name||'';
+const fmtPct=v=>v==null?'–':Math.round(v*100)+'%';
+const fmt3=v=>v==null?'–':(v<0?'-':'')+Math.abs(v).toFixed(3).replace(/^0/,'');
+const fmt2=v=>v==null?'–':v.toFixed(2);
+// sheet cutoffs
+// settings (team name, colours, size, cutoffs) live in config/team so every iPad shares them
+const DEF={tabs:['sr','pass','off','court'],open:'last',sets:5,to:2,subs:15,grades:['Ace / shank','Poor','Good','Perfect'],team:'Team',head:'#0b0b0b',acc:'#ffc904',theme:'',zoom:'1',cut:{pass:[1.89,2.2],so:[0.57,0.619],eff:[0.215,0.245],oso:[0.5,0.6],oeff:[0.215,0.245]}};
+const ALLTABS=['sr','pass','off','court'];
+const SET=()=>{const g=S.team.settings||{};const hide=g.hide||(g.tabs?['sr','pass','off'].filter(x=>!g.tabs.includes(x)):[]);return{...DEF,...g,tabs:ALLTABS.filter(x=>!hide.includes(x)),cut:{...DEF.cut,...(g.cut||{})}}};
+const TM=()=>SET().team||'Team';
+const SETS=()=>Array.from({length:+SET().sets||5},(_,i)=>i+1);
+const GL=g=>esc((SET().grades||DEF.grades)[g]||DEF.grades[g]);
+const TABS=()=>{const t=(SET().tabs||[]).filter(x=>ALLTABS.includes(x));return t.length?t:['sr']};
+const CUT=k=>SET().cut[k];
+const band={
+  pass:v=>v==null?'':v<CUT('pass')[0]?'r':v>CUT('pass')[1]?'g':'y',
+  so:v=>v==null?'':v<CUT('so')[0]?'r':v>CUT('so')[1]?'g':'y',
+  eff:v=>v==null?'':v<CUT('eff')[0]?'r':v>CUT('eff')[1]?'g':'y'
+};
+const lum=h=>{const n=parseInt(String(h).slice(1),16);if(isNaN(n))return 0;const c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+function applySettings(g){
+  g=g||SET();const r=document.documentElement.style,light=lum(g.head)>.4;
+  r.setProperty('--black',g.head);r.setProperty('--gold',g.acc);
+  r.setProperty('--onacc',lum(g.acc)>.3?'#000':'#fff');
+  r.setProperty('--hink',light?'#111':'#fff');r.setProperty('--hmute',light?'#555':'#c4c4c4');
+  r.setProperty('--hline',light?'rgba(0,0,0,.2)':'rgba(255,255,255,.22)');r.setProperty('--hbtn',light?'rgba(0,0,0,.06)':'rgba(255,255,255,.09)');r.setProperty('--htile',light?'rgba(0,0,0,.07)':'rgba(255,255,255,.1)');
+  const sel=light?'#111':g.head;r.setProperty('--sel',sel);r.setProperty('--selink',Math.abs(lum(g.acc)-lum(sel))>.25?g.acc:'#fff');
+  r.colorScheme=g.theme||'';// zoom everything except the court canvas: CSS zoom throws off where a pencil touch lands on iPad
+  const z=g.zoom&&g.zoom!='1'?g.zoom:'';document.body.style.zoom='';document.querySelectorAll('header,#vRally,#vPass,#vOff,.ctool,.cwrap+.note,dialog').forEach(el=>el.style.zoom=z);
+  document.querySelectorAll('.tm').forEach(e=>e.textContent=g.team||'Team');
+  const tb=(g.tabs||[]).length?g.tabs:['sr'];
+  document.querySelectorAll('#tabs button').forEach(b=>b.hidden=!tb.includes(b.dataset.mode));
+  $('tabs').hidden=tb.length<2;
+  if(typeof mode!='undefined'&&!tb.includes(mode))mode=tb[0];
+}
+// won the point? older rallies without w fall back to kill/error
+const won=r=>r.w!=null?r.w:r.r==1?1:r.r==-1?0:null;
+function calc(rs){
+  const g=rs.filter(r=>r.g!=null);
+  const pts=rs.filter(r=>won(r)!=null);
+  const att=rs.filter(r=>r.r!=null);
+  const k=att.filter(r=>r.r==1).length,e=att.filter(r=>r.r==-1).length;
+  const w=pts.filter(r=>won(r)==1).length;
+  return{
+    n:g.length,
+    avg:g.length?g.reduce((a,r)=>a+r.g,0)/g.length:null,
+    good:g.length?g.filter(r=>r.g>=2).length/g.length:null,
+    so:pts.length?w/pts.length:null,
+    fbso:g.length?k/g.length:null,
+    eff:att.length?(k-e)/att.length:null,
+    k,e,w,pts:pts.length,att:att.length
+  };
+}
+// rotation we are receiving in now: start of set, +1 after each point we win
+function autoRot(){
+  const set=S.match.rallies.filter(r=>r.s==S.match.set);
+  const last=set[set.length-1];
+  if(!last||last.rot==null)return (S.match.start||{})[S.match.set]||1;
+  return won(last)==1?last.rot%6+1:last.rot;
+}
+const curRot=()=>cur.rot??autoRot();
+function save(){
+  S.match.updated=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  queueSync();
+}
+function scoped(){return scope=='set'?S.match.rallies.filter(r=>r.s==S.match.set):S.match.rallies}
+
+function renderHead(){
+  $('opp').textContent=S.match.opp||'Opponent';
+  $('date').textContent=(seasonOf(S.match.season)?.name||'')+' · '+(S.match.date?new Date(S.match.date+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'');
+  $('sets').innerHTML=SETS().map(s=>{const c=S.match.rallies.filter(r=>r.s==s).length;return`<button data-s="${s}" aria-pressed="${S.match.set==s}" aria-label="Set ${s}, ${c} rallies">Set ${s}</button>`}).join('');
+}
+function renderStats(){
+  const c=calc(scoped());
+  const T=[
+    ['Team pass avg',fmt2(c.avg),band.pass(c.avg),c.n+' passes'],
+    ['Good pass %',fmtPct(c.good),'','2s and 3s'],
+    ['SO%',fmtPct(c.so),band.so(c.so),c.w+' won / '+c.pts+' points'],
+    ['FBSO%',fmtPct(c.fbso),'',c.k+' kills / '+c.n+' passes'],
+    ['First ball eff.',fmt3(c.eff),band.eff(c.eff),'(K − E) / attacks']
+  ];
+  $('stats').innerHTML=T.map(([l,v,b,s])=>`<div class="tile ${b}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+}
+function renderEntry(){
+  const pb=(n,on,attr)=>`<button class="big" ${attr}="${n}" aria-pressed="${on}"><span class="n">${n}</span><span class="nm">${esc(name(n))}</span></button>`;
+  $('passers').innerHTML=TS().passers.map(n=>pb(n,cur.p==n,'data-p')).join('')+(TS().passers.includes(cur.p)||cur.p==null?'':pb(cur.p,true,'data-p'))+`<button class="big alt" id="otherP"><span class="n">+</span><span class="nm">Other</span></button>`;
+  $('grades').innerHTML=[0,1,2,3].map(g=>`<button class="big" data-g="${g}" aria-pressed="${cur.g===g}"><span class="n">${g}</span><span class="nm">${GL(g)}</span></button>`).join('');
+  $('attackers').innerHTML=TS().attackers.map(n=>pb(n,cur.a==n,'data-a')).join('')+`<button class="big alt" data-a="none" aria-pressed="${cur.a===null}"><span class="n">–</span><span class="nm">No attack</span></button>`;
+  const rr=curRot();
+  $('rot').innerHTML=[1,2,3,4,5,6].map(n=>`<button data-rot="${n}" aria-pressed="${rr==n}" aria-label="Rotation ${n}">${n}</button>`).join('');
+  $('rotHint').textContent=cur.rot!=null?'set by hand for this rally':'moves on by itself after each point we win';
+  const RB=cur.a===null?[['L','Lost point','Ace, overpass','m'],['W','Won point','No attack, won it','p']]
+    :[['-1','−1','Error · lost','m'],['0L','0','In play · lost',''],['0W','0','In play · won',''],['1','+1','Kill · won','p']];
+  $('results').className='grid '+(cur.a===null?'g2':'g4r');
+  $('results').innerHTML=RB.map(([k,n,l,c])=>`<button class="big res ${c}" data-r="${k}"><span class="n">${n}</span><span class="nm">${l}</span></button>`).join('');
+  const ch=[];
+  ch.push(`<span class="chip on">Rot ${rr}</span>`);
+  ch.push(`<span class="chip ${cur.p!=null?'on':''}">${cur.p!=null?'#'+cur.p+' '+esc(name(cur.p)):'Passer'}</span>`);
+  ch.push(`<span class="chip ${cur.g!=null?'on':''}">${cur.g!=null?'Grade '+cur.g:'Grade'}</span>`);
+  ch.push(`<span class="chip ${cur.a!==undefined?'on':''}">${cur.a===null?'No attack':cur.a!==undefined?'Attack #'+cur.a:'Attacker'}</span>`);
+  ch.push(`<span class="chip">Result</span>`);
+  $('pending').innerHTML=ch.join('');
+  $('undo').disabled=!(cur.p!=null||cur.g!=null||cur.a!==undefined||S.match.rallies.length);
+}
+function renderTables(){
+  const rs=scoped();
+  const ids=[...new Set([...TS().passers,...rs.filter(r=>r.p!=null).map(r=>r.p)])];
+  const rows=ids.map(n=>{const c=calc(rs.filter(r=>r.p==n));return{n,c}}).filter(x=>x.c.n);
+  const tc=calc(rs);
+  $('ptitle').textContent=scope=='set'?'Passers, set '+S.match.set:'Passers, match';
+  $('ptable').innerHTML=`<thead><tr><th>Passer</th><th>Passes</th><th>Avg</th><th>Good %</th><th>0s</th></tr></thead><tbody>`+
+    rows.map(({n,c})=>`<tr><td>#${n} ${esc(name(n))}</td><td>${c.n}</td><td class="${band.pass(c.avg)}">${fmt2(c.avg)}</td><td>${fmtPct(c.good)}</td><td>${rs.filter(r=>r.p==n&&r.g===0).length}</td></tr>`).join('')+
+    `<tr><td><b>Team</b></td><td><b>${tc.n}</b></td><td class="${band.pass(tc.avg)}"><b>${fmt2(tc.avg)}</b></td><td><b>${fmtPct(tc.good)}</b></td><td><b>${rs.filter(r=>r.g===0).length}</b></td></tr></tbody>`;
+  const row=(lab,c,cls)=>`<tr class="${cls||''}"><td>${lab}</td><td>${c.n}</td><td class="${band.pass(c.avg)}">${fmt2(c.avg)}</td><td class="${band.so(c.so)}">${fmtPct(c.so)}</td><td>${fmtPct(c.fbso)}</td><td class="${band.eff(c.eff)}">${fmt3(c.eff)}</td></tr>`;
+  const hd=f=>`<thead><tr><th>${f}</th><th>Passes</th><th>Pass avg</th><th>SO%</th><th>FBSO%</th><th>FB eff</th></tr></thead>`;
+  $('rtitle').textContent=scope=='set'?'By rotation, set '+S.match.set:'By rotation, match';
+  $('rtable').innerHTML=hd('Rot')+'<tbody>'+[1,2,3,4,5,6].map(n=>row((n==curRot()?'▸ ':'')+'R'+n,calc(rs.filter(r=>r.rot==n)))).join('')+'</tbody>';
+  $('stable').innerHTML=hd('Set')+'<tbody>'+SETS().filter(n=>n<=S.match.set||S.match.rallies.some(r=>r.s==n)).map(n=>row((n==S.match.set?'▸ ':'')+'Set '+n,calc(S.match.rallies.filter(r=>r.s==n)))).join('')+row('<b>Match</b>',calc(S.match.rallies))+'</tbody>';
+  const set=S.match.rallies.map((r,i)=>({...r,i})).filter(r=>r.s==S.match.set).reverse();
+  $('ltitle').textContent='Set '+S.match.set+' rallies ('+set.length+')';
+  $('log').innerHTML=set.length?`<thead><tr><th>#</th><th>Rot</th><th>Passer</th><th>Grade</th><th>Attack</th><th>Result</th><th>Point</th><th></th></tr></thead><tbody>`+
+    set.map((r,k)=>`<tr><td>${set.length-k}</td><td>${r.rot??''}</td><td>${r.miss?'Opp missed serve':r.p!=null?'#'+r.p:''}</td><td>${r.g??''}</td><td>${r.a!=null?'#'+r.a:'–'}</td><td>${r.r==null?'':r.r>0?'+1':r.r}</td><td>${won(r)==1?'Won':won(r)==0?'Lost':''}</td><td><button data-del="${r.i}" aria-label="Delete rally ${set.length-k}">×</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No rallies yet this set.</td></tr></tbody>';
+}
+function render(){applySettings();renderHead();renderStats();renderEntry();renderTables();pRender();oRender();cRender()}
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600)}
+
+function commit(r,w){
+  if(cur.p==null||cur.g==null){toast(cur.p==null?'Pick a passer first':'Pick a pass grade first');return}
+  const rot=curRot();
+  S.match.rallies.push({s:S.match.set,rot,p:cur.p,pn:name(cur.p),g:cur.g,a:cur.a??null,an:cur.a!=null?name(cur.a):null,r:cur.a===null?null:r,w,t:Date.now()});
+  const msg='Saved R'+rot+': #'+cur.p+' passed '+cur.g+(cur.a!=null?', #'+cur.a+' '+(r>0?'kill':r<0?'error':'in play'):'')+(w?', won':', lost');
+  cur={p:null,g:null,a:undefined,rot:null};
+  save();render();toast(msg);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.s){S.match.set=+d.s;cur.rot=null;save();render();return}
+  if(d.p!=null){cur.p=cur.p==+d.p?null:+d.p;renderEntry();return}
+  if(d.g!=null){cur.g=cur.g===+d.g?null:+d.g;renderEntry();return}
+  if(d.a!=null){const v=d.a=='none'?null:+d.a;cur.a=cur.a===v?undefined:v;renderEntry();return}
+  if(d.r!=null){if(cur.a===undefined){toast('Pick an attacker, or No attack');return}
+    const M={L:[null,0],W:[null,1],'-1':[-1,0],'0L':[0,0],'0W':[0,1],'1':[1,1]}[d.r];commit(M[0],M[1]);return}
+  if(d.rot!=null){const v=+d.rot;
+    if(!S.match.rallies.some(r=>r.s==S.match.set)){S.match.start=S.match.start||{};S.match.start[S.match.set]=v;cur.rot=null;save()}
+    else cur.rot=v==autoRot()?null:v;
+    render();return}
+  if(d.del!=null){const r=S.match.rallies[+d.del];S.match.rallies.splice(+d.del,1);save();render();toast('Deleted rally'+(r.miss?' (missed serve)':' (#'+r.p+' grade '+r.g+')'));return}
+  if(b.id=='missed'){const rot=curRot();S.match.rallies.push({s:S.match.set,rot,p:null,g:null,a:null,r:null,w:1,miss:1,t:Date.now()});cur.rot=null;save();render();toast('Saved R'+rot+': opponent missed serve, won');return}
+  if(b.id=='otherP'){openSetup();return}
+});
+$('undo').onclick=()=>{
+  if(cur.a!==undefined)cur.a=undefined;else if(cur.g!=null)cur.g=null;else if(cur.p!=null)cur.p=null;
+  else if(S.match.rallies.length){const r=S.match.rallies.pop();if(r.s!=S.match.set)S.match.set=r.s;save();toast('Undid last rally'+(r.miss?' (missed serve)':' (#'+r.p+' grade '+r.g+')'))}
+  render();
+};
+$('clear').onclick=()=>{cur={p:null,g:null,a:undefined,rot:null};render()};
+$('scMatch').onclick=()=>{scope='match';$('scMatch').setAttribute('aria-pressed',true);$('scSet').setAttribute('aria-pressed',false);render()};
+$('scSet').onclick=()=>{scope='set';$('scMatch').setAttribute('aria-pressed',false);$('scSet').setAttribute('aria-pressed',true);render()};
+$('copy').onclick=async()=>{
+  const lines=['Set\tRotation\tPass #\tGrade\tAttack\tResult\tSO',...S.match.rallies.map(r=>[r.s,r.rot??'',r.miss?'Missed serve':r.p??'',r.g??'',r.a??'',r.r??'',won(r)??''].join('\t'))];
+  try{await navigator.clipboard.writeText(lines.join('\n'));toast('Copied '+S.match.rallies.length+' rallies')}catch(e){toast('Copy was blocked by the browser')}
+};
+
+// setup dialog
+let draft;
+function rosterHTML(){
+  return `<span class="h">#</span><span class="h">Name</span><span class="h">Passer</span><span class="h">Attacker</span><span></span>`+
+  dSeason().roster.map((p,i)=>`<input inputmode="numeric" value="${esc(p.n)}" data-ri="${i}" data-f="n" aria-label="Jersey"><input value="${esc(p.name)}" data-ri="${i}" data-f="name" aria-label="Name"><input type="checkbox" data-ri="${i}" data-f="pass" ${dSeason().passers.includes(p.n)?'checked':''} aria-label="Passer"><input type="checkbox" data-ri="${i}" data-f="att" ${dSeason().attackers.includes(p.n)?'checked':''} aria-label="Attacker"><button type="button" class="hbtn" data-rm="${i}" aria-label="Remove" style="background:transparent;color:var(--mute);border-color:var(--line)">×</button>`).join('');
+}
+const dSeason=()=>draft.seasons.find(x=>x.id==draft.season);
+let mOpp,mDate;
+function seasonUI(){
+  const z=dSeason();
+  $('fSeason').innerHTML=draft.seasons.map(x=>`<option value="${esc(x.id)}" ${x.id==draft.season?'selected':''}>${esc(x.name)}</option>`).join('');
+  $('fSName').value=z.name;$('fOpps').value=z.opps.join('\n');$('roster').innerHTML=rosterHTML();
+  oppUI();loadMatchList();
+}
+function oppUI(){
+  const list=dSeason().opps.slice();if(mOpp&&!list.includes(mOpp))list.unshift(mOpp);
+  $('fOpp').innerHTML='<option value="">Pick opponent</option>'+list.map(o=>`<option ${o==mOpp?'selected':''}>${esc(o)}</option>`).join('');
+}
+function openSetup(){
+  draft=JSON.parse(JSON.stringify(S.team));draft.season=S.match.season||draft.season;
+  mOpp=S.match.opp;$('fDate').value=S.match.date;
+  seasonUI();
+  $('dlg').showModal();
+}
+$('fSeason').onchange=()=>{draft.season=$('fSeason').value;seasonUI()};
+$('fSName').oninput=()=>{dSeason().name=$('fSName').value;const o=$('fSeason').selectedOptions[0];if(o)o.textContent=$('fSName').value||'Untitled season'};
+$('fOpps').oninput=()=>{dSeason().opps=[...new Set($('fOpps').value.split('\n').map(x=>x.trim()).filter(Boolean))];oppUI()};
+$('fOpp').onchange=()=>{mOpp=$('fOpp').value};
+$('newS').onclick=()=>{const y=new Date().getFullYear();const c=dSeason();const z={id:'s'+Date.now().toString(36),name:(y+1)+' season',opps:[],roster:JSON.parse(JSON.stringify(c.roster)),passers:c.passers.slice(),attackers:c.attackers.slice()};draft.seasons.push(z);draft.season=z.id;seasonUI();$('fSName').focus();$('fSName').select()};
+$('delS').onclick=async()=>{
+  if(draft.seasons.length<2){toast('Keep at least one season');return}
+  const has=(S.match.season==draft.season&&S.match.rallies.length)||remoteMatches.some(m=>(m.season||S.team.seasons[0].id)==draft.season&&m.rallies?.length);
+  if(has){toast('This season has matches, so it can’t be deleted');return}
+  draft.seasons=draft.seasons.filter(x=>x.id!=draft.season);draft.season=draft.seasons[0].id;seasonUI();
+};
+$('roster').addEventListener('change',e=>{
+  const t=e.target,i=+t.dataset.ri;if(isNaN(i))return;const p=dSeason().roster[i];
+  if(t.dataset.f=='n'){const old=p.n;p.n=+t.value||t.value;['passers','attackers'].forEach(k=>dSeason()[k]=dSeason()[k].map(x=>x==old?p.n:x))}
+  if(t.dataset.f=='name')p.name=t.value;
+  if(t.dataset.f=='pass'){dSeason().passers=dSeason().passers.filter(x=>x!=p.n);if(t.checked)dSeason().passers.push(p.n)}
+  if(t.dataset.f=='att'){dSeason().attackers=dSeason().attackers.filter(x=>x!=p.n);if(t.checked)dSeason().attackers.push(p.n)}
+});
+$('roster').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const p=dSeason().roster.splice(+b.dataset.rm,1)[0];dSeason().passers=dSeason().passers.filter(x=>x!=p.n);dSeason().attackers=dSeason().attackers.filter(x=>x!=p.n);$('roster').innerHTML=rosterHTML()});
+$('addP').onclick=()=>{dSeason().roster.push({n:'',name:''});$('roster').innerHTML=rosterHTML();const ins=$('roster').querySelectorAll('input[data-f=n]');ins[ins.length-1].focus()};
+const order=a=>a.sort((x,y)=>(+x)-(+y));
+$('setupForm').addEventListener('submit',e=>{
+  draft.seasons.forEach(z=>{z.roster=z.roster.filter(p=>p.n!==''&&p.n!=null).sort((a,b)=>a.n-b.n);order(z.passers);order(z.attackers)});draft.updated=Date.now();
+  draft.seasons.forEach(x=>{if(!x.name.trim())x.name='Untitled season'});
+  S.team=draft;S.match.opp=mOpp||'';S.match.date=$('fDate').value;
+  if(!S.match.rallies.length)S.match.season=draft.season;
+  save();syncTeam();render();
+});
+$('newM').onclick=()=>{
+  if(S.match.rallies.length)queueSync(true);
+  archive();
+  S.match=newMatch();S.match.season=draft.season;mOpp='';oppUI();$('fDate').value=S.match.date;cur={p:null,g:null,a:undefined,rot:null};save();render();toast('New match started');
+};
+let remoteMatches=[];
+async function loadMatchList(){
+  const sel=$('mList');
+  const opt=m=>`<option value="${esc(m.id)}">${esc(m.date||'')} ${esc(m.opp||'No opponent')} (${(m.rallies||[]).length} rallies)${m.id==S.match.id?' – open now':''}</option>`;
+  const show=()=>{const def=S.team.seasons[0].id;const mine=remoteMatches.filter(m=>(m.season||def)==draft.season).sort((a,b)=>(b.date||'').localeCompare(a.date||''));sel.innerHTML=mine.map(opt).join('')||'<option disabled>No saved matches this season yet</option>'};
+  remoteMatches=[...new Map([...Object.values(S.archive),S.match].map(m=>[m.id,m])).values()];show();
+  remoteMatches=await allMatches();show();
+}
+$('openM').onclick=()=>{const m=remoteMatches.find(x=>x.id==$('mList').value);if(!m||m.id==S.match.id)return;archive();S.match=JSON.parse(JSON.stringify(m));mOpp=m.opp;oppUI();$('fDate').value=m.date;if(!S.match.season)S.match.season=draft.season;cur={p:null,g:null,a:undefined,rot:null};try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}render();toast('Opened '+(m.opp||'match'))};
+$('setupBtn').onclick=openSetup;
+const PRESETS=[['Black & gold','#0b0b0b','#ffc904'],['Navy & orange','#0c2340','#f56600'],['Maroon & gold','#5a0f1c','#f2b705'],['Royal & white','#0a3d91','#ffffff'],['Green & gold','#154734','#ffc72c'],['Black & red','#111111','#d50032'],['Purple & gold','#2e1a47','#fdb927'],['Light & blue','#f4f4f4','#0057b8']];
+const CUTROWS=[['pass','Pass avg',2],['so','SO%',3],['eff','First ball eff',3],['oso','Opp SO%: red above, green below',3],['oeff','Opp attack eff: red above, green below',3]];
+let gd;
+function gUI(){
+  const TN={sr:'Serve receive',pass:'Passing chart',off:'Opp offense',court:'Court'};
+  $('gTabs').innerHTML=Object.keys(TN).map(k=>`<label><input type="checkbox" data-gt="${k}" ${gd.tabs.includes(k)?'checked':''}>${TN[k]}</label>`).join('');
+  $('gOpen').value=gd.open||'last';$('gSets').value=String(gd.sets||5);$('gTo').value=gd.to;$('gSubs').value=gd.subs;
+  $('gGr').innerHTML=[0,1,2,3].map(i=>`<label style="flex:1 1 140px">Grade ${i}<input data-gg="${i}" value="${esc(gd.grades[i]??'')}" maxlength="18" autocomplete="off"></label>`).join('');
+  $('gTeam').value=gd.team;$('gHead').value=gd.head;$('gAcc').value=gd.acc;$('gTheme').value=gd.theme||'';$('gZoom').value=gd.zoom||'1';
+  $('gSw').innerHTML=PRESETS.map(([n,h,a],i)=>`<button type="button" data-gp="${i}" aria-pressed="${gd.head.toLowerCase()==h&&gd.acc.toLowerCase()==a}"><i style="background:linear-gradient(135deg,${h} 50%,${a} 50%)"></i>${n}</button>`).join('');
+  $('gCuts').innerHTML='<span class="h">Stat</span><span class="h">Red below</span><span class="h">Green above</span>'+CUTROWS.map(([k,l,d])=>{const [lo,hi]=gd.cut[k],f=k[0]=='o';return`<span>${l}</span><input inputmode="decimal" data-gc="${k}" data-gi="${f?1:0}" value="${f?hi:lo}" aria-label="${l} ${f?'red above':'red below'}"><input inputmode="decimal" data-gc="${k}" data-gi="${f?0:1}" value="${f?lo:hi}" aria-label="${l} ${f?'green below':'green above'}">`}).join('');
+}
+$('setBtn').onclick=()=>{gd=JSON.parse(JSON.stringify(SET()));gUI();$('gdlg').showModal()};
+$('gSw').onclick=e=>{const b=e.target.closest('[data-gp]');if(!b)return;const p=PRESETS[+b.dataset.gp];gd.head=p[1];gd.acc=p[2];gUI();applySettings(gd)};
+$('gHead').oninput=()=>{gd.head=$('gHead').value;applySettings(gd)};
+$('gAcc').oninput=()=>{gd.acc=$('gAcc').value;applySettings(gd)};
+$('gTheme').onchange=()=>{gd.theme=$('gTheme').value;applySettings(gd)};
+$('gZoom').onchange=()=>{gd.zoom=$('gZoom').value;applySettings(gd)};
+$('gTeam').oninput=()=>{gd.team=$('gTeam').value;applySettings(gd)};
+$('gCuts').onchange=e=>{const t=e.target;if(!t.dataset.gc)return;const v=parseFloat(t.value);if(!isNaN(v))gd.cut[t.dataset.gc][+t.dataset.gi]=v};
+$('gReset').onclick=()=>{gd=JSON.parse(JSON.stringify(DEF));gUI();applySettings(gd)};
+$('gCancel').onclick=()=>$('gdlg').close();
+$('gTabs').onchange=e=>{const k=e.target.dataset.gt;if(!k)return;gd.tabs=gd.tabs.filter(x=>x!=k);if(e.target.checked)gd.tabs=ALLTABS.filter(x=>gd.tabs.includes(x)||x==k);if(!gd.tabs.length){gd.tabs=[k];e.target.checked=true;toast('Keep at least one screen')}};
+$('gOpen').onchange=()=>gd.open=$('gOpen').value;
+$('gSets').onchange=()=>gd.sets=+$('gSets').value;
+$('gTo').onchange=()=>{const v=parseInt($('gTo').value);if(v>=0&&v<10)gd.to=v};
+$('gSubs').onchange=()=>{const v=parseInt($('gSubs').value);if(v>=0&&v<100)gd.subs=v};
+$('gGr').onchange=e=>{const i=e.target.dataset.gg;if(i!=null)gd.grades[+i]=e.target.value.trim()||DEF.grades[+i]};
+$('gdlg').addEventListener('close',()=>render());
+$('gForm').addEventListener('submit',e=>{
+  if(e.submitter?.value!='ok')return;
+  gd.team=gd.team.trim()||'Team';gd.hide=ALLTABS.filter(x=>!gd.tabs.includes(x));if(S.match.set>gd.sets)S.match.set=gd.sets;
+  if(gd.open&&gd.open!='last'&&gd.tabs.includes(gd.open))mode=gd.open;
+  for(const k in gd.cut){const [a,b]=gd.cut[k];if(a>b)gd.cut[k]=[b,a]}
+  S.team.settings=gd;S.team.updated=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(x){}syncTeam();render();toast('Settings saved');
+});
+
+// player report across seasons, matched by name
+const key=x=>String(x||'').trim().toLowerCase();
+const rName=(m,n,stored)=>stored||((seasonOf(m.season)||S.team.seasons[0]).roster.find(p=>p.n==n)||{}).name||'';
+async function allMatches(){
+  const map=new Map();
+  if(db){try{const q=await db.collection('matches').get();q.docs.forEach(d=>{const m=d.data();if(m&&m.id)map.set(m.id,m)})}catch(e){}}
+  for(const m of Object.values(S.archive))if(!map.has(m.id)||(map.get(m.id).updated||0)<(m.updated||0))map.set(m.id,m);
+  map.set(S.match.id,S.match);
+  return[...map.values()];
+}
+let rep={ms:[],player:'',off:new Set()};
+function pstat(prs,ars){
+  const c=calc(prs),a=calc(ars);
+  return{n:c.n,avg:c.avg,good:c.good,aces:prs.filter(r=>r.g===0).length,so:c.so,att:a.att,k:a.k,e:a.e,eff:a.eff};
+}
+const PH=['Season','Date','Opponent','Passes','Pass avg','Good pass %','0 passes','SO% on her passes','FB attacks','Kills','Errors','FB eff'];
+function repRows(){
+  const pk=key(rep.player),out=[];
+  const order=S.team.seasons.map(z=>z.id);
+  const ms=rep.ms.filter(m=>!rep.off.has(m.season||order[0])).sort((a,b)=>order.indexOf(a.season||order[0])-order.indexOf(b.season||order[0])||(a.date||'').localeCompare(b.date||''));
+  const allP=[],allA=[];
+  for(const sid of order){
+    const sm=ms.filter(m=>(m.season||order[0])==sid);const sp=[],sa=[];const rows=[];
+    for(const m of sm){
+      const prs=m.rallies.filter(r=>r.p!=null&&key(rName(m,r.p,r.pn))==pk),ars=m.rallies.filter(r=>r.a!=null&&key(rName(m,r.a,r.an))==pk);
+      if(!prs.length&&!ars.length)continue;
+      sp.push(...prs);sa.push(...ars);rows.push({t:'m',season:seasonOf(sid)?.name,date:m.date,opp:m.opp||'',st:pstat(prs,ars)});
+    }
+    if(!rows.length)continue;
+    out.push({t:'h',season:seasonOf(sid)?.name},...rows,{t:'s',season:seasonOf(sid)?.name,date:'',opp:'Season total',st:pstat(sp,sa)});
+    allP.push(...sp);allA.push(...sa);
+  }
+  if(out.length)out.push({t:'s',season:'All seasons',date:'',opp:'Career total',st:pstat(allP,allA)});
+  return out;
+}
+const cells=st=>[st.n,fmt2(st.avg),fmtPct(st.good),st.aces,fmtPct(st.so),st.att,st.k,st.e,fmt3(st.eff)];
+function renderRepSR(){
+  const rows=repRows();
+  $('pTable').innerHTML=`<thead><tr><th>Match</th>${PH.slice(3).map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+(rows.map(r=>r.t=='h'?`<tr class="sh"><td colspan="10">${esc(r.season)}</td></tr>`:
+    `<tr class="${r.t=='s'?'sub':''}"><td>${esc(r.t=='s'?r.opp:(r.date||'')+' '+r.opp)}</td>${cells(r.st).map((v,i)=>`<td class="${i==1?band.pass(r.st.avg):i==4?band.so(r.st.so):i==8?band.eff(r.st.eff):''}">${v}</td>`).join('')}</tr>`).join('')||'<tr><td class="note">No rallies for this player in the chosen seasons.</td></tr>')+'</tbody>';
+}
+function repTextSR(sep){
+  const q=v=>{v=String(v??'');return sep==','&&/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return[[ 'Player',...PH].map(q).join(sep),...repRows().filter(r=>r.t!='h').map(r=>[rep.player,r.season,r.date,r.opp,...cells(r.st).map(v=>v=='–'?'':v)].map(q).join(sep))].join('\n');
+}
+$('repBtn').onclick=async()=>{
+  rep.ms=[S.match];rep.pms=[S.pass];repKind=mode=='pass'?'pass':'sr';
+  const names=[...new Map(S.team.seasons.flatMap(z=>z.roster).filter(p=>p.name).map(p=>[key(p.name),p.name.trim()])).values()].sort((a,b)=>a.localeCompare(b));
+  if(!names.some(n=>key(n)==key(rep.player)))rep.player=names[0]||'';
+  $('pName').innerHTML=names.map(n=>`<option ${key(n)==key(rep.player)?'selected':''}>${esc(n)}</option>`).join('');
+  $('pSeasons').innerHTML=S.team.seasons.map(z=>`<label><input type="checkbox" value="${esc(z.id)}" ${rep.off.has(z.id)?'':'checked'}>${esc(z.name)}</label>`).join('');
+  $('pNote').textContent=db?'Loading saved matches…':'Includes matches saved on this iPad only, until sync is on.';
+  renderRep();$('pdlg').showModal();
+  rep.ms=await allMatches();rep.pms=await allPassing();renderRep();
+  if(db)$('pNote').textContent=rep.ms.length+' matches searched. Players are matched by name across seasons.';
+};
+$('pName').onchange=()=>{rep.player=$('pName').value;renderRep()};
+$('pSeasons').onchange=e=>{const v=e.target.value;e.target.checked?rep.off.delete(v):rep.off.add(v);renderRep()};
+$('pCopy').onclick=async()=>{try{await navigator.clipboard.writeText(repText('\t'));toast('Copied '+rep.player+'’s report')}catch(e){toast('Copy was blocked by the browser')}};
+let dl=null;
+$('pDl').onclick=async()=>{if(!dl)return;try{await dl.save({filename:(rep.player||'player').replace(/[^\w -]/g,'')+(repKind=='pass'?' passing chart.csv':' serve receive.csv'),data:repText(',')})}catch(e){toast('Download was cancelled')}};
+(async()=>{try{dl=await claude.use('downloads');if(dl){$('pDl').hidden=false;$('cPng').hidden=false}}catch(e){}})();
+
+// ===== Passing chart (both teams), shares seasons, roster and match with serve receive =====
+let mode='sr';
+S.passArchive=S.passArchive||{};
+let pView='match',pSort='n',pc={t:null,p:null},pTimer,pDirty=false;
+const pName=n=>name(n);
+const oname=n=>(S.pass.oppRoster.find(p=>p.n==n)||{}).name||'';
+const pband=band.pass;
+function pcalc(ps){const n=ps.length,good=ps.filter(r=>r.g>=2).length;return{n,good,pct:n?good/n:null,avg:n?ps.reduce((a,r)=>a+r.g,0)/n:null,zero:ps.filter(r=>r.g===0).length}}
+function pEnsure(){
+  if(!S.pass||S.pass.id!=S.match.id){
+    if(S.pass&&S.pass.passes&&S.pass.passes.length)S.passArchive[S.pass.id]=JSON.parse(JSON.stringify(S.pass));
+    S.pass=S.passArchive[S.match.id]?JSON.parse(JSON.stringify(S.passArchive[S.match.id])):{id:S.match.id,opp:S.match.opp,oppRoster:JSON.parse(JSON.stringify(TS().oppRosters?.[S.match.opp]||[])),passes:[],updated:0};
+    pc={t:null,p:null};pFetch();
+  }
+  if((S.pass.opp||'')!=(S.match.opp||'')&&!S.pass.passes.some(r=>r.t=='o')){S.pass.opp=S.match.opp;S.pass.oppRoster=JSON.parse(JSON.stringify(TS().oppRosters?.[S.match.opp]||[]))}
+}
+async function pFetch(){
+  if(!db)return;const id=S.match.id;
+  if(await pull(DOCS.pass,'passing/'+id))pSave();
+}
+function pLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function pSave(){
+  Object.assign(S.pass,{season:S.match.season,opp:S.match.opp,date:S.match.date,updated:Date.now()});pLocal();
+  pDirty=true;if(!db)return;clearTimeout(pTimer);
+  pTimer=setTimeout(()=>{const m=JSON.parse(JSON.stringify(S.pass));pDirty=false;setSync('Syncing…');
+    chain=chain.then(()=>wDoc(DOCS.pass,'passing/'+m.id,m)).then(()=>{if(!pDirty)setSync('Synced '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}).catch(()=>setSync('Saved on this iPad (sync failed, will retry)'))},700);
+}
+const pScoped=()=>pView=='match'?S.pass.passes:S.pass.passes.filter(r=>r.s==pView);
+const pLabel=()=>pView=='match'?'match':'set '+pView;
+function pRows(t,rs){
+  const ids=t=='u'?[...new Set([...TS().passers,...rs.filter(r=>r.t=='u').map(r=>r.p)])]:[...new Set([...S.pass.oppRoster.map(p=>p.n),...rs.filter(r=>r.t=='o').map(r=>r.p)])];
+  const out=ids.map(n=>({n,nm:t=='u'?pName(n):oname(n),c:pcalc(rs.filter(r=>r.t==t&&r.p==n))})).filter(x=>x.c.n);
+  out.sort(pSort=='p'?(a,b)=>(b.c.pct-a.c.pct)||(b.c.n-a.c.n):(a,b)=>(+a.n)-(+b.n));return out;
+}
+function pRender(){
+  pEnsure();
+  $('vRally').hidden=mode!='sr';$('vPass').hidden=mode!='pass';
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==mode));
+  if(mode!='pass')return;
+  $('xsync').textContent=$('sync').textContent;
+  const P=S.pass.passes,on=S.match.opp||'Opponent';
+  $('xoHead').textContent=on+' passers';
+  const sets=SETS().filter(n=>n<=S.match.set||P.some(r=>r.s==n));
+  if(pView!='match'&&!sets.includes(pView))pView='match';
+  $('xscope').innerHTML=`<button data-xv="match" aria-pressed="${pView=='match'}">Whole match</button>`+sets.map(n=>`<button data-xv="${n}" aria-pressed="${pView==n}">Set ${n}</button>`).join('');
+  const rs=pScoped(),u=pcalc(rs.filter(r=>r.t=='u')),o=pcalc(rs.filter(r=>r.t=='o'));
+  const T=[[esc(TM())+' good pass %',fmtPct(u.pct),'u',u.good+' good / '+u.n+' passes'],[esc(TM())+' pass avg',fmt2(u.avg),'u '+pband(u.avg),u.zero+' aces against'],
+    [esc(on)+' good pass %',fmtPct(o.pct),'o',o.good+' good / '+o.n+' passes'],[esc(on)+' pass avg',fmt2(o.avg),'o',o.zero+' aces by '+esc(TM())]];
+  $('xstats').innerHTML=T.map(([l,v,b,s])=>`<div class="tile ${b}"><div class="l">${l}, ${pLabel()}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+  const pb=(t,n,nm)=>`<button class="big ${t=='o'?'op':''}" data-xt="${t}" data-xp="${esc(n)}" aria-pressed="${pc.t==t&&pc.p==n}"><span class="n">${esc(n)}</span><span class="nm">${esc(nm)||'&nbsp;'}</span></button>`;
+  const up=TS().passers.slice();if(pc.t=='u'&&pc.p!=null&&!up.includes(pc.p))up.push(pc.p);
+  $('xuPass').innerHTML=up.map(n=>pb('u',n,pName(n))).join('')+`<button class="big alt" id="xotherP"><span class="n">+</span><span class="nm">Other</span></button>`;
+  $('xoPass').innerHTML=S.pass.oppRoster.map(p=>pb('o',p.n,p.name)).join('')+`<button class="big alt" id="addO"><span class="n">+ #</span><span class="nm">Add jersey</span></button>`;
+  $('xgrades').innerHTML=[0,1,2,3].map(g=>`<button class="big" data-xg="${g}"><span class="n">${g}</span><span class="nm">${GL(g)}</span></button>`).join('');
+  $('xpending').innerHTML=`<span class="chip on">Set ${S.match.set}</span><span class="chip ${pc.p!=null?'on':''}">${pc.p!=null?(pc.t=='u'?esc(TM())+' #'+esc(pc.p)+' '+esc(pName(pc.p)):esc(on)+' #'+esc(pc.p)):'Pick a passer'}</span><span class="chip">Grade</span>`;
+  $('xundo').disabled=!(pc.p!=null||P.length);
+  const tbl=(t,el,title,label)=>{const rows=pRows(t,rs),tc=pcalc(rs.filter(r=>r.t==t));$(title).textContent=label+' '+pLabel();
+    $(el).innerHTML=`<thead><tr><th>Player</th><th>Passes</th><th>Good passes</th><th>Good %</th><th>Avg</th></tr></thead><tbody>`+rows.map(({n,nm,c})=>`<tr><td>#${esc(n)} ${esc(nm)}</td><td>${c.n}</td><td>${c.good}</td><td>${fmtPct(c.pct)}</td><td class="${pband(c.avg)}">${fmt2(c.avg)}</td></tr>`).join('')+`<tr class="sub"><td>Team</td><td>${tc.n}</td><td>${tc.good}</td><td>${fmtPct(tc.pct)}</td><td class="${pband(tc.avg)}">${fmt2(tc.avg)}</td></tr></tbody>`};
+  tbl('u','xutable','xutitle',TM());tbl('o','xotable','xotitle',on);
+  const bar=(cls,lab,c)=>`<div class="bar ${cls}"><span class="lab">${lab}</span><span class="tr"><span class="f" style="width:${Math.round((c.pct||0)*100)}%"></span></span><span class="val"><b>${fmtPct(c.pct)}</b> <span>${c.good}/${c.n}</span></span></div>`;
+  const grp=(t,label)=>{const tc=pcalc(rs.filter(r=>r.t==t));return`<div class="grp">${esc(label)}</div>`+(tc.n?bar(t+' tot','Team',tc)+pRows(t,rs).map(x=>bar(t,'#'+esc(x.n)+' '+esc(x.nm),x.c)).join(''):'<p class="note" style="margin:0">No passes yet.</p>')};
+  const sk=t=>{const by=new Map();for(const r of P.filter(r=>r.t==t)){if(!by.has(r.p))by.set(r.p,[]);by.get(r.p).push(r)}
+    const now=[],past=[];
+    for(const [n,ps] of by){let run=[],best=null;for(const r of ps){if(r.g<2)run.push(r);else{if(run.length>=3)best=run;run=[]}}
+      const nm=t=='u'?pName(n):oname(n),lab='#'+esc(n)+(nm?' '+esc(nm):'');
+      if(run.length>=3)now.push(`<div class="al"><b>${lab}</b>: ${run.length} bad in a row<div class="d">${run.map(r=>r.g).join(', ')} · since set ${run[0].s}</div></div>`);
+      else if(best)past.push(`<div class="al past"><b>${lab}</b>: had ${best.length} in a row<div class="d">set ${best[0].s}${best[best.length-1].s!=best[0].s?'–'+best[best.length-1].s:''}, a good pass since</div></div>`)}
+    return now.join('')+past.join('')||'<div class="ok">No streaks</div>'};
+  $('xstreak').innerHTML=`<div><h4>${esc(TM())}</h4>${sk('u')}</div><div><h4>${esc(on)}</h4>${sk('o')}</div>`;
+  $('xctitle').textContent='Good pass % '+pLabel();
+  $('xchart').innerHTML=grp('u',TM())+grp('o',on);
+  const set=P.map((r,i)=>({...r,i})).filter(r=>r.s==S.match.set).reverse();
+  $('xltitle').textContent='Set '+S.match.set+' passes ('+set.length+')';
+  $('xlog').innerHTML=set.length?`<thead><tr><th>#</th><th>Team</th><th>Passer</th><th>Grade</th><th></th></tr></thead><tbody>`+set.map((r,k)=>`<tr><td>${set.length-k}</td><td>${r.t=='u'?esc(TM()):esc(on)}</td><td>#${esc(r.p)} ${esc(r.pn||'')}</td><td>${r.g}</td><td><button data-xdel="${r.i}" aria-label="Delete pass ${set.length-k}">×</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No passes yet this set.</td></tr></tbody>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.closest('dialog'))return;const d=b.dataset;
+  if(d.mode){mode=d.mode;try{localStorage.setItem(LS+'-mode',mode)}catch(e){};render();return}
+  if(d.xv){pView=d.xv=='match'?'match':+d.xv;pRender();return}
+  if(d.xt){const v=+d.xp;if(pc.t==d.xt&&pc.p==v)pc={t:null,p:null};else pc={t:d.xt,p:v};pRender();return}
+  if(d.xg!=null){if(pc.p==null){toast('Pick a passer first');return}
+    const g=+d.xg;S.pass.passes.push({s:S.match.set,t:pc.t,p:pc.p,pn:pc.t=='u'?pName(pc.p):oname(pc.p),g,ts:Date.now()});
+    {const mine=S.pass.passes.filter(r=>r.t==pc.t&&r.p==pc.p);let k=0;for(let i=mine.length-1;i>=0&&mine[i].g<2;i--)k++;
+    toast(k>=3?'Alert: '+(pc.t=='u'?TM():(S.match.opp||'Opp'))+' #'+pc.p+' has '+k+' bad passes in a row':'Saved '+(pc.t=='u'?TM():(S.match.opp||'Opp'))+' #'+pc.p+': '+g)}pc={t:null,p:null};pSave();pRender();return}
+  if(d.xdel!=null){const r=S.pass.passes.splice(+d.xdel,1)[0];pSave();pRender();toast('Deleted #'+r.p+' grade '+r.g);return}
+  if(b.id=='xotherP'){openSetup();return}
+  if(b.id=='addO'){kv='';$('oName').value='';kRender();$('odlg').showModal();return}
+});
+{const o=SET().open;if(o&&o!='last')mode=o;else try{mode=localStorage.getItem(LS+'-mode')||'sr'}catch(e){}}
+$('xundo').onclick=()=>{if(pc.p!=null)pc={t:null,p:null};else if(S.pass.passes.length){const r=S.pass.passes.pop();if(r.s!=S.match.set){S.match.set=r.s;save()}pSave();toast('Undid #'+r.p+' grade '+r.g)}render()};
+$('xclear').onclick=()=>{pc={t:null,p:null};pRender()};
+$('srtN').onclick=()=>{pSort='n';$('srtN').setAttribute('aria-pressed',true);$('srtP').setAttribute('aria-pressed',false);pRender()};
+$('srtP').onclick=()=>{pSort='p';$('srtN').setAttribute('aria-pressed',false);$('srtP').setAttribute('aria-pressed',true);pRender()};
+$('xcopy').onclick=async()=>{const lines=['Set\tTeam\tPasser #\tName\tGrade',...S.pass.passes.map(r=>[r.s,r.t=='u'?TM():(S.match.opp||'Opponent'),r.p,r.pn||'',r.g].join('\t'))];
+  try{await navigator.clipboard.writeText(lines.join('\n'));toast('Copied '+S.pass.passes.length+' passes')}catch(e){toast('Copy was blocked by the browser')}};
+let kv='';
+function kRender(){
+  $('kshow').textContent='#'+kv;
+  $('olist').innerHTML=S.pass.oppRoster.map((p,i)=>`<span>#${esc(p.n)}${p.name?' '+esc(p.name):''}<button type="button" data-orm="${i}" aria-label="Remove #${esc(p.n)}">×</button></span>`).join('')||'<span class="note" style="border:0;background:none;padding:0;font-weight:500">None yet</span>';
+  $('oAdd').disabled=!kv;
+}
+$('oCancel').onclick=()=>$('odlg').close();
+$('keypad').innerHTML=['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>`<button type="button" data-k="${k}" aria-label="${k=='⌫'?'Delete digit':k=='C'?'Clear':k}">${k}</button>`).join('');
+$('keypad').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;if(k=='C')kv='';else if(k=='⌫')kv=kv.slice(0,-1);else if(kv.length<2)kv+=k;kRender()};
+function rememberOpp(){if(!S.match.opp)return;const z=TS();z.oppRosters=z.oppRosters||{};z.oppRosters[S.match.opp]=JSON.parse(JSON.stringify(S.pass.oppRoster));S.team.updated=Date.now();pLocal();syncTeam()}
+$('olist').onclick=e=>{const b=e.target.closest('[data-orm]');if(!b)return;S.pass.oppRoster.splice(+b.dataset.orm,1);rememberOpp();pSave();kRender();pRender()};
+$('oForm').addEventListener('submit',e=>{
+  if(e.submitter?.value!='ok'||!kv)return;const n=+kv,nm=$('oName').value.trim();
+  const ex=S.pass.oppRoster.find(p=>p.n==n);if(ex){if(nm)ex.name=nm}else{S.pass.oppRoster.push({n,name:nm});S.pass.oppRoster.sort((a,b)=>a.n-b.n)}
+  rememberOpp();pc={t:'o',p:n};pSave();pRender();toast((S.match.opp||'Opponent')+' #'+n+' selected, now tap the grade');
+});
+// passing player report
+let repKind='sr';
+async function allPassing(){
+  const map=new Map();
+  if(db){try{const q=await db.collection('passing').get();q.docs.forEach(d=>{const m=d.data();if(m&&m.id)map.set(m.id,m)})}catch(e){}}
+  for(const m of Object.values(S.passArchive))if(!map.has(m.id)||(map.get(m.id).updated||0)<(m.updated||0))map.set(m.id,m);
+  map.set(S.pass.id,S.pass);return[...map.values()];
+}
+const PPH=['Season','Date','Opponent','Passes','Good passes','Good pass %','Pass avg','0 passes'];
+const pcells=c=>[c.n,c.good,fmtPct(c.pct),fmt2(c.avg),c.zero];
+function pRepRows(){
+  const pk=key(rep.player),out=[],order=S.team.seasons.map(z=>z.id),all=[];
+  const ms=(rep.pms||[S.pass]).filter(m=>!rep.off.has(m.season||order[0])).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  for(const sid of order){const sp=[],rows=[];
+    for(const m of ms.filter(m=>(m.season||order[0])==sid)){const ps=(m.passes||[]).filter(r=>r.t=='u'&&key(rName(m,r.p,r.pn))==pk);if(!ps.length)continue;sp.push(...ps);rows.push({t:'m',season:seasonOf(sid)?.name,date:m.date,opp:m.opp||'',c:pcalc(ps)})}
+    if(!rows.length)continue;out.push({t:'h',season:seasonOf(sid)?.name},...rows,{t:'s',season:seasonOf(sid)?.name,date:'',opp:'Season total',c:pcalc(sp)});all.push(...sp)}
+  if(out.length)out.push({t:'s',season:'All seasons',date:'',opp:'Career total',c:pcalc(all)});return out;
+}
+function renderRep(){
+  $('pKind').value=repKind;
+  if(repKind!='pass')return renderRepSR();
+  const rows=pRepRows();
+  $('pTable').innerHTML=`<thead><tr><th>Match</th>${PPH.slice(3).map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+(rows.map(r=>r.t=='h'?`<tr class="sh"><td colspan="6">${esc(r.season)}</td></tr>`:
+    `<tr class="${r.t=='s'?'sub':''}"><td>${esc(r.t=='s'?r.opp:(r.date||'')+' '+r.opp)}</td>${pcells(r.c).map((v,i)=>`<td class="${i==3?pband(r.c.avg):''}">${v}</td>`).join('')}</tr>`).join('')||'<tr><td class="note">No passing-chart passes for this player in the chosen seasons.</td></tr>')+'</tbody>';
+}
+function repText(sep){
+  if(repKind!='pass')return repTextSR(sep);
+  const q=v=>{v=String(v??'');return sep==','&&/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return[['Player',...PPH].map(q).join(sep),...pRepRows().filter(r=>r.t!='h').map(r=>[rep.player,r.season,r.date,r.opp,...pcells(r.c).map(v=>v=='–'?'':v)].map(q).join(sep))].join('\n');
+}
+$('pKind').onchange=()=>{repKind=$('pKind').value;renderRep()};
+
+// ===== Opponent offense (sheet "UCF - Opp Offense"): on our serve, their set calls, who got set, result =====
+// w = 1 when UCF won the point. Lower is better for UCF, so the colour bands are flipped.
+const oband={so:v=>v==null?'':v>CUT('oso')[1]?'r':v<CUT('oso')[0]?'g':'y',eff:v=>v==null?'':v>CUT('oeff')[1]?'r':v<CUT('oeff')[0]?'g':'y'};
+const POS=['OH','MB','RS','BR','S'];
+const PLAYS={OH:['Shoot','Go','High','Rip','2'],MB:['1','Push','Gap','3','Jet','Tight','Pull','Red','2'],RS:['Zip','Plus','High','Pop','Jet','2'],BR:['Bic','D','White'],S:['Dump']};
+const SPOS=['S','MB1','MB2','L1','L2','RS','LB','DS'];
+const STYPES=['Normal Float','Mix Drive and Drop','Low to tape','Deep Float','Drop Float','AGRO Float','Top Spin'];
+const plays=()=>{if(!S.team.plays)S.team.plays=JSON.parse(JSON.stringify(PLAYS));return S.team.plays};
+S.offArchive=S.offArchive||{};
+let oView='match',oc={c:{},a:undefined,note:null,rot:null},oTimer,oDirty=false;
+const oBlank=()=>({id:S.match.id,opp:S.match.opp,rallies:[],sets:{},chal:{u:0,o:0},servers:JSON.parse(JSON.stringify(TS().oppServers?.[S.match.opp]||[])),updated:0});
+function oEnsure(){
+  if(!S.off||S.off.id!=S.match.id){
+    if(S.off&&S.off.rallies&&S.off.rallies.length)S.offArchive[S.off.id]=JSON.parse(JSON.stringify(S.off));
+    S.off=S.offArchive[S.match.id]?JSON.parse(JSON.stringify(S.offArchive[S.match.id])):oBlank();
+    oc={c:{},a:undefined,note:null,rot:null};oFetch();
+  }
+  if((S.off.opp||'')!=(S.match.opp||'')&&!S.off.rallies.length){S.off.opp=S.match.opp;S.off.servers=JSON.parse(JSON.stringify(TS().oppServers?.[S.match.opp]||[]))}
+  S.off.sets=S.off.sets||{};S.off.chal=S.off.chal||{u:0,o:0};S.off.servers=S.off.servers||[];
+}
+const oSet=n=>{const k=n||S.match.set;S.off.sets[k]=S.off.sets[k]||{first:'',oppRot:null,to:0,subs:0};return S.off.sets[k]};
+async function oFetch(){
+  if(!db)return;const id=S.match.id;
+  if(await pull(DOCS.off,'offense/'+id))oSave();
+}
+function oSave(){
+  Object.assign(S.off,{season:S.match.season,opp:S.match.opp,date:S.match.date,updated:Date.now()});pLocal();
+  oDirty=true;if(!db)return;clearTimeout(oTimer);
+  oTimer=setTimeout(()=>{const m=JSON.parse(JSON.stringify(S.off));oDirty=false;setSync('Syncing…');
+    chain=chain.then(()=>wDoc(DOCS.off,'offense/'+m.id,m)).then(()=>{if(!oDirty)setSync('Synced '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}).catch(()=>setSync('Saved on this iPad (sync failed, will retry)'))},700);
+}
+function ocalc(rs){
+  const pts=rs.filter(r=>r.w!=null),att=rs.filter(r=>r.a&&r.r!=null);
+  const k=att.filter(r=>r.r==1).length,e=att.filter(r=>r.r==-1).length,w=pts.filter(r=>r.w==1).length;
+  const l=pts.length-w;
+  return{n:rs.length,pts:pts.length,w,l,att:att.length,k,e,so:pts.length?l/pts.length:null,kp:att.length?k/att.length:null,eff:att.length?(k-e)/att.length:null};
+}
+// we only log our serves: after they side out, both teams have rotated once by our next serve
+function oAutoRot(){
+  const set=S.off.rallies.filter(r=>r.s==S.match.set),last=set[set.length-1];
+  if(!last||last.rot==null)return oSet().oppRot||1;
+  return last.w==0?last.rot%6+1:last.rot;
+}
+function oUcfRot(){
+  const set=S.off.rallies.filter(r=>r.s==S.match.set),last=set[set.length-1];
+  if(!last||last.urot==null)return (S.match.start||{})[S.match.set]||null;
+  return last.w==0?last.urot%6+1:last.urot;
+}
+const oRot=()=>oc.rot??oAutoRot();
+// a "set call" = who was set plus the play she was called on
+const okey=r=>r.a+(r.c?.[r.a]?' '+r.c[r.a]:'');
+const hist=n=>S.off.rallies.filter(r=>r.rot==n&&r.a);
+function streak(n){const h=hist(n);if(h.length<3)return 0;const k=okey(h[h.length-1]);let c=0;for(let i=h.length-1;i>=0&&okey(h[i])==k;i--)c++;return c>=3?c:0}
+const oScoped=()=>oView=='match'?S.off.rallies:S.off.rallies.filter(r=>r.s==oView);
+const oLabel=()=>oView=='match'?'match':'set '+oView;
+const callTxt=r=>POS.filter(p=>r.c&&r.c[p]).map(p=>p+' '+r.c[p]).join(' · ');
+const NOTES=[['ACE','Ace','We aced them · won','p'],['Missed Serve','Missed serve','We missed · they win','m'],['Over Pass','Over pass','tag this rally',''],['Freeball','Freeball','tag this rally','']];
+function oRender(){
+  oEnsure();
+  $('vOff').hidden=mode!='off';
+  if(mode!='off')return;
+  $('osync').textContent=$('sync').textContent;
+  const R=S.off.rallies;
+  const sets=SETS().filter(n=>n<=S.match.set||R.some(r=>r.s==n));
+  if(oView!='match'&&!sets.includes(oView))oView='match';
+  $('oscope').innerHTML=`<button data-ov="match" aria-pressed="${oView=='match'}">Whole match</button>`+sets.map(n=>`<button data-ov="${n}" aria-pressed="${oView==n}">Set ${n}</button>`).join('');
+  const rs=oScoped(),c=ocalc(rs);
+  const T=[['Opp SO%',fmtPct(c.so),oband.so(c.so),c.l+' sideouts / '+c.pts+' of our serves'],['Opp kill %',fmtPct(c.kp),'',c.k+' kills / '+c.att+' attacks'],['Opp attack eff.',fmt3(c.eff),oband.eff(c.eff),'(K − E) / attacks'],
+    ['Our aces',rs.filter(r=>r.note=='ACE').length,'',rs.filter(r=>r.note=='Missed Serve').length+' missed serves'],['Free / over',rs.filter(r=>r.note=='Freeball').length+' / '+rs.filter(r=>r.note=='Over Pass').length,'','freeballs / over passes']];
+  $('ostats').innerHTML=T.map(([l,v,b,s])=>`<div class="tile ${b}"><div class="l">${l}, ${oLabel()}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+  // entry
+  const rr=oRot();
+  $('orot').innerHTML=[1,2,3,4,5,6].map(n=>`<button data-orot="${n}" aria-pressed="${rr==n}" aria-label="Rotation ${n}">${n}</button>`).join('');
+  const ur=oUcfRot();
+  $('orotHint').textContent=(oc.rot!=null?'set by hand for this rally':'moves on by itself after each sideout')+(ur?' · '+TM()+' serving in R'+ur:'');
+  const P=plays();
+  $('ocalls').innerHTML=POS.map(p=>`<div class="crow"><span class="pl">${p}</span><div class="cs" role="group" aria-label="${p} call">${(P[p]||[]).map(x=>`<button data-oc="${esc(x)}" data-pos="${p}" aria-pressed="${oc.c[p]==x}">${esc(x)}</button>`).join('')}</div></div>`).join('');
+  $('oatt').innerHTML=POS.map(p=>`<button class="big" data-oa="${p}" aria-pressed="${oc.a==p}"><span class="n">${p}</span><span class="nm">${esc(oc.c[p]||'no call')}</span></button>`).join('')+`<button class="big alt" data-oa="none" aria-pressed="${oc.a===null}"><span class="n">–</span><span class="nm">No attack</span></button>`;
+  const RB=oc.a===null?[['L','They won','no attack','m'],['W','We won','no attack','p']]
+    :[['-1','−1','Their error · we win','p'],['0L','0','In play · they won',''],['0W','0','In play · we won',''],['1','+1','Their kill · they win','m']];
+  $('ores').className='grid '+(oc.a===null?'g2':'g4r');
+  $('ores').innerHTML=RB.map(([k,n,l,cl])=>`<button class="big res ${cl}" data-or="${k}"><span class="n">${n}</span><span class="nm">${l}</span></button>`).join('');
+  $('onotes').innerHTML=NOTES.map(([k,n,l,cl])=>`<button class="big ${cl?'res '+cl:''}" style="min-height:64px" data-onote="${k}" aria-pressed="${oc.note==k}"><span class="n" style="font-size:22px">${n}</span><span class="nm">${l}</span></button>`).join('');
+  const ch=[`<span class="chip on">Set ${S.match.set} · Opp R${rr}</span>`];
+  const ct=callTxt(oc);ch.push(`<span class="chip ${ct?'on':''}">${ct?esc(ct):'Calls'}</span>`);
+  ch.push(`<span class="chip ${oc.a!==undefined?'on':''}">${oc.a===null?'No attack':oc.a?'Set to '+oc.a:'Attack'}</span>`);
+  if(oc.note)ch.push(`<span class="chip on">${esc(oc.note)}</span>`);
+  ch.push(`<span class="chip">Result</span>`);
+  $('opending').innerHTML=ch.join('');
+  $('oundo').disabled=!(Object.keys(oc.c).length||oc.a!==undefined||oc.note||R.length);
+  // set info
+  // the set panel follows the Showing buttons: one set to edit, or every set side by side
+  const iset=oView=='match'?null:oView,si=oSet(iset||S.match.set),st=(S.match.start||{})[iset||S.match.set];
+  // last 10 sets in each opp rotation (whole match), with a 3-in-a-row alert
+  {const cur=hist(rr),sk=streak(rr),last10=cur.slice(-10).reverse();
+  const chip=(r,i,n,sm)=>`<span class="hc ${sm?'sm':''} ${i<n?'st':''}">${esc(okey(r))}${sm?'':`<small>Set ${r.s} · ${r.r==1?'kill':r.r==-1?'error':r.r===0?'in play':''}</small>`}</span>`;
+  const tally=Object.entries(last10.reduce((a,r)=>(a[okey(r)]=(a[okey(r)]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${esc(k)} ${v}`).join(' · ');
+  $('ohistT').textContent='Last 10 sets, opp R'+rr+' (up now)';
+  $('ohist').innerHTML=(sk?`<div class="al"><b>${esc(okey(cur[cur.length-1]))} ${sk} times in a row</b><div class="d">Their last ${sk} sets in R${rr}</div></div>`:'')+
+    (last10.length?`<div class="hchips">${last10.map((r,i)=>chip(r,i,sk)).join('')}</div><p class="note" style="margin:6px 0 10px">Newest first. Most in last 10: ${tally}</p>`:`<p class="note" style="margin:0 0 10px">No sets in R${rr} yet.</p>`)+
+    [1,2,3,4,5,6].filter(n=>n!=rr).map(n=>{const h=hist(n),k=streak(n);return`<div class="hrow"><span class="rl">R${n}</span><div class="hchips">${h.slice(-10).reverse().map((r,i)=>chip(r,i,k,1)).join('')||'<span class="note">–</span>'}</div></div>`}).join('');
+  $('oalert').innerHTML=sk?`<div class="al"><b>Opp R${rr}: ${esc(okey(cur[cur.length-1]))} ${sk} times in a row</b><div class="d">Same set call in this rotation, last ${sk} sets</div></div>`:'';}
+  $('oinfoT').textContent=iset?'Set '+iset:'All sets';
+  const mini=(attr,v)=>`<div class="mini" role="group">${[1,2,3,4,5,6].map(n=>`<button data-${attr}="${n}" aria-pressed="${v==n}">${n}</button>`).join('')}</div>`;
+  const ord=v=>v?`<span class="order">${[0,1,2,3,4,5].map(i=>(v-1+i)%6+1).join(' → ')}</span>`:'';
+  const chal=`<div class="irow"><span class="lab">Challenges<br><small class="note">whole match</small></span><div>${[['u',esc(TM())],['o',esc(S.match.opp||'Opp')]].map(([t,l])=>`<div class="dots" style="margin-bottom:6px"><span style="min-width:5.5em;font-weight:600">${l}</span>${[1,2,3].map(i=>`<button data-ochal="${t}" data-i="${i}" aria-pressed="${S.off.chal[t]>=i}">${i==3?'5th':i}</button>`).join('')}</div>`).join('')}</div></div>`;
+  if(!iset)$('oinfo').innerHTML=`<div class="scroll"><table><thead><tr><th>Set</th><th>First serve</th><th>${esc(TM())} start</th><th>Opp start</th><th>T/O</th><th>Subs</th></tr></thead><tbody>`+
+    sets.map(n=>{const x=S.off.sets[n]||{},u=(S.match.start||{})[n];return`<tr><td>${n==S.match.set?'▸ ':''}Set ${n}</td><td>${x.first=='srv'?esc(TM())+' serves':x.first=='rec'?esc(TM())+' receives':'–'}</td><td>${u?'R'+u:'–'}</td><td>${x.oppRot?'R'+x.oppRot:'–'}</td><td>${x.to||0} / ${+SET().to||0}</td><td>${x.subs||0} / ${+SET().subs||15}</td></tr>`}).join('')+
+    `</tbody></table></div><p class="note" style="margin:6px 0 12px">Pick a set under Showing to change its details.</p>`+chal;
+  else $('oinfo').innerHTML=
+    `<div class="irow"><span class="lab">First serve</span><div class="dots"><button data-ofirst="srv" aria-pressed="${si.first=='srv'}">${esc(TM())} serves</button><button data-ofirst="rec" aria-pressed="${si.first=='rec'}">${esc(TM())} receives</button></div></div>`+
+    `<div class="irow"><span class="lab">${esc(TM())} start rot</span>${mini('ostart',st)}${ord(st)}</div>`+
+    `<div class="irow"><span class="lab">Opp start rot</span>${mini('oorot',si.oppRot)}${ord(si.oppRot)}</div>`+
+    `<div class="irow"><span class="lab">${esc(TM())} timeouts</span><div class="dots">${Array.from({length:+SET().to||0},(_,i)=>i+1).map(i=>`<button data-oto="${i}" aria-pressed="${si.to>=i}" aria-label="Timeout ${i}">T/O</button>`).join('')}</div></div>`+
+    `<div class="irow"><span class="lab">${esc(TM())} subs</span><div class="dots"><button data-osub="-1" aria-label="One less sub">−</button><span class="num" style="font-size:28px;font-weight:800;min-width:3.2em;text-align:center">${si.subs} / ${+SET().subs||15}</span><button data-osub="1" aria-label="One more sub">+</button></div></div>`+
+    chal;
+  // distribution
+  const att=rs.filter(r=>r.a);
+  $('odistT').textContent='Set distribution, '+oLabel();
+  $('odist').innerHTML=att.length?POS.map(p=>{const pr=rs.filter(r=>r.a==p),x=ocalc(pr),sh=pr.length/att.length;
+    return`<div class="bar"><span class="lab"><b>${p}</b> ${pr.length} att</span><span class="tr"><span class="f" style="width:${Math.round(sh*100)}%"></span></span><span class="val"><b>${fmtPct(sh)}</b> <span>${x.att?x.k+'K '+x.e+'E '+fmt3(x.eff):''}</span></span></div>`}).join(''):'<p class="note" style="margin:0">No attacks yet.</p>';
+  // by call
+  const calls=[];POS.forEach(p=>{const names=[...new Set([...(P[p]||[]),...rs.map(r=>r.c?.[p]).filter(Boolean)])];names.forEach(x=>{const called=rs.filter(r=>r.c?.[p]==x).length,setr=rs.filter(r=>r.a==p&&r.c?.[p]==x);if(called||setr.length)calls.push({p,x,called,c:ocalc(setr),n:setr.length})})});
+  const nocall=POS.map(p=>({p,x:'no call',called:0,setr:rs.filter(r=>r.a==p&&!r.c?.[p])})).filter(o=>o.setr.length).map(o=>({...o,c:ocalc(o.setr),n:o.setr.length}));
+  const all=[...calls,...nocall].sort((a,b)=>b.n-a.n||b.called-a.called);
+  $('ocallT').textContent='By set call, '+oLabel();
+  $('ocall').innerHTML=`<thead><tr><th>Call</th><th>Called</th><th>Set</th><th>K</th><th>E</th><th>Eff</th><th>Kill %</th></tr></thead><tbody>`+(all.map(o=>`<tr><td><b>${o.p}</b> ${esc(o.x)}</td><td>${o.called||'–'}</td><td>${o.n}</td><td>${o.c.k}</td><td>${o.c.e}</td><td class="${oband.eff(o.c.eff)}">${fmt3(o.c.eff)}</td><td>${fmtPct(o.c.kp)}</td></tr>`).join('')||'<tr><td class="note" colspan="7">No calls yet.</td></tr>')+'</tbody>';
+  // by rotation / set
+  const top=x=>{const a=x.filter(r=>r.a);if(!a.length)return'–';const m=POS.map(p=>[p,a.filter(r=>r.a==p).length]).sort((u,v)=>v[1]-u[1])[0];return m[0]+' '+fmtPct(m[1]/a.length)};
+  const row=(lab,x,cls)=>{const q=ocalc(x);return`<tr class="${cls||''}"><td>${lab}</td><td>${q.pts}</td><td class="${oband.so(q.so)}">${fmtPct(q.so)}</td><td>${q.att}</td><td>${fmtPct(q.kp)}</td><td class="${oband.eff(q.eff)}">${fmt3(q.eff)}</td><td>${top(x)}</td></tr>`};
+  const hd=f=>`<thead><tr><th>${f}</th><th>Our serves</th><th>Opp SO%</th><th>Att</th><th>Kill %</th><th>Eff</th><th>Most set</th></tr></thead>`;
+  $('orotT').textContent='By rotation, '+oLabel();
+  $('orott').innerHTML=hd('Rot')+'<tbody>'+[1,2,3,4,5,6].map(n=>row((n==rr?'▸ ':'')+'R'+n,rs.filter(r=>r.rot==n))).join('')+'</tbody>';
+  $('oset').innerHTML=hd('Set')+'<tbody>'+sets.map(n=>row((n==S.match.set?'▸ ':'')+'Set '+n,R.filter(r=>r.s==n))).join('')+row('<b>Match</b>',R,'sub')+'</tbody>';
+  // servers
+  $('osrvT').textContent=(S.match.opp||'Opponent')+' servers';
+  $('osrv').innerHTML=`<thead><tr><th>#</th><th>Pos</th><th>Serve</th><th></th></tr></thead><tbody>`+(S.off.servers.map((x,i)=>`<tr><td><b>#${esc(x.n)}</b></td><td>${esc(x.pos||'')}</td><td>${esc(x.type||'')}</td><td><button class="hbtn" style="background:transparent;color:var(--mute);border-color:var(--line);min-height:36px" data-osedit="${i}" aria-label="Edit #${esc(x.n)}">Edit</button><button class="hbtn" style="background:transparent;color:var(--mute);border:0;min-height:36px" data-osrm="${i}" aria-label="Remove #${esc(x.n)}">×</button></td></tr>`).join('')||'<tr><td class="note" colspan="4">No servers yet.</td></tr>')+'</tbody>';
+  // log
+  const set=R.map((r,i)=>({...r,i})).filter(r=>r.s==S.match.set).reverse();
+  $('olT').textContent='Set '+S.match.set+' rallies ('+set.length+')';
+  $('olog').innerHTML=set.length?`<thead><tr><th>#</th><th>Opp rot</th><th>Their calls</th><th>Attack</th><th>Result</th><th>Point</th><th>Note</th><th></th></tr></thead><tbody>`+
+    set.map((r,k)=>`<tr><td>${set.length-k}</td><td>${r.rot??''}</td><td style="text-align:left">${esc(callTxt(r))||'–'}</td><td>${r.a?esc(r.a+(r.c?.[r.a]?' '+r.c[r.a]:'')):'–'}</td><td>${r.r==null?'':r.r>0?'+1':r.r}</td><td>${r.w==1?esc(TM()):r.w==0?'Opp':''}</td><td>${esc(r.note||'')}</td><td><button data-odel="${r.i}" aria-label="Delete rally ${set.length-k}">×</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No rallies yet this set.</td></tr></tbody>';
+  wRender();
+}
+// ---- opponent rotation wheel: top = net, top row zones 4 3 2, bottom row 5 6 1. R1 = setter in zone 1 (bottom right).
+// Rotations count up like the Opp rotation buttons: R1 setter in 1, R2 in 6, R3 in 5, R4 in 4, R5 in 3, R6 in 2.
+// Each set keeps a ring of 6 jerseys in rotation order starting from the setter: ring[i] sits in zone setterZone+i.
+const WZ={1:[300,360],2:[0,60],3:[60,120],4:[120,180],5:[180,240],6:[240,300]};
+const sZone=k=>((-(k-1))%6+6)%6+1;
+const wSetN=()=>oView=='match'?S.match.set:oView;
+// the wheel always turns with the Opp rotation buttons above, whichever set's lineup is showing
+const wRot=n=>oRot();
+const wRing=n=>{const si=oSet(n);si.ring=si.ring||['','','','','',''];return si.ring};
+const wZoneOf=(i,k)=>((sZone(k)-1+i)%6)+1;
+let wEd=null,wKv='',wAng={};
+function wPath(a0,a1,r0,r1){const p=a=>[Math.cos(a*Math.PI/180),-Math.sin(a*Math.PI/180)];const [c0,s0]=p(a0),[c1,s1]=p(a1);
+  return`M${(c0*r0).toFixed(2)},${(s0*r0).toFixed(2)} L${(c0*r1).toFixed(2)},${(s0*r1).toFixed(2)} A${r1},${r1} 0 0 0 ${(c1*r1).toFixed(2)},${(s1*r1).toFixed(2)} L${(c1*r0).toFixed(2)},${(s1*r0).toFixed(2)} A${r0},${r0} 0 0 1 ${(c0*r0).toFixed(2)},${(s0*r0).toFixed(2)}Z`}
+function wCenter(z){const [a,b]=WZ[z],m=(a+b)/2*Math.PI/180;return[Math.cos(m)*66,-Math.sin(m)*66]}
+function wRender(){
+  const W=$('wheel');if(!W||!S.off)return;
+  const n=wSetN(),k=wRot(n),ring=wRing(n),si=oSet(n),acc='var(--gold)';
+  $('wT').textContent='Opp rotation wheel, set '+n+' · R'+k;
+  $('wSub').textContent=si.hasSetter?'setter in zone '+sZone(k)+' · tap a slice to change a jersey':'tap a slice to enter a jersey, then mark the setter';
+  if(!W.dataset.built){
+    W.innerHTML=`<rect x="-112" y="-140" width="224" height="16" rx="4" fill="var(--ink)"/><text x="0" y="-128.5" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)" font-family="Barlow, sans-serif" letter-spacing="3">NET</text>`+
+      [1,2,3,4,5,6].map(z=>{const [c,d]=wCenter(z),[a,b]=WZ[z],m=(a+b)/2*Math.PI/180;return`<g class="wd" data-wz="${z}" tabindex="0" role="button"><path d="${wPath(a,b,0,108)}"/><text x="${(Math.cos(m)*98).toFixed(1)}" y="${(-Math.sin(m)*98+3).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--mute)" font-family="Barlow, sans-serif">${z}</text></g>`}).join('')+
+      [0,1,2,3,4,5].map(i=>`<g class="pl" data-wi="${i}" pointer-events="none"><text text-anchor="middle" dominant-baseline="central" font-size="34" font-weight="800" font-family="'Barlow Condensed', sans-serif"></text><text class="sb" y="22" text-anchor="middle" font-size="11" font-weight="800" font-family="Barlow, sans-serif">SETTER</text></g>`).join('');
+    W.dataset.built=1;
+  }
+  const sz=sZone(k);
+  W.querySelectorAll('.wd').forEach(g=>{const z=+g.dataset.wz,i=(z-sz+6)%6,isS=si.hasSetter&&i==0;
+    g.querySelector('path').setAttribute('fill',isS?acc:[2,3,4].includes(z)?'var(--wf)':'var(--wb)');
+    g.querySelector('path').setAttribute('stroke-opacity',1);g.style.outline='none';
+    g.setAttribute('aria-label','Zone '+z+(ring[i]?', #'+ring[i]:', empty')+(isS?', setter':''));});
+  // players travel around the circle (clockwise as the rotation goes up), not straight across it
+  W.querySelectorAll('.pl').forEach(g=>{const i=+g.dataset.wi,z=wZoneOf(i,k),isS=si.hasSetter&&i==0;
+    const tgt=-(WZ[z][0]+WZ[z][1])/2,cur=wAng[i]??tgt;let d=((tgt-cur)%360+360)%360;if(d>180)d-=360;const a=cur+d;wAng[i]=a;
+    g.style.transform=`rotate(${a}deg) translateX(66px) rotate(${-a}deg)`;
+    const t=g.querySelector('text');t.textContent=ring[i]?String(ring[i]):'+';t.setAttribute('fill',isS?'var(--onacc)':ring[i]?'var(--ink)':'var(--mute)');t.setAttribute('font-size',ring[i]?34:26);
+    const sb=g.querySelector('.sb');sb.style.display=isS?'':'none';sb.setAttribute('fill','var(--onacc)');});
+  const prev=n>1?oSet(n-1):null,empty=!ring.some(Boolean);
+  $('wBtns').innerHTML=(prev&&prev.ring&&prev.ring.some(Boolean)&&empty?`<button class="act" id="wCopy">Copy set ${n-1} lineup</button>`:'')+(!empty?`<button class="act" id="wReset">Clear wheel</button>`:'');
+}
+function wOpen(z){const n=wSetN(),k=wRot(n),i=(z-sZone(k)+6)%6,ring=wRing(n),si=oSet(n);wEd={n,i,z};wKv=String(ring[i]||'');
+  $('wdH').textContent='Set '+n+' · zone '+z;$('wSet').checked=!!(si.hasSetter&&i==0);wKr();$('wdlg').showModal()}
+function wKr(){$('wShow').textContent='#'+wKv}
+$('wPad').innerHTML=['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>`<button type="button" data-wk="${k}" aria-label="${k=='⌫'?'Delete digit':k=='C'?'Clear':k}">${k}</button>`).join('');
+$('wPad').onclick=e=>{const k=e.target.closest('[data-wk]')?.dataset.wk;if(!k)return;if(k=='C')wKv='';else if(k=='⌫')wKv=wKv.slice(0,-1);else if(wKv.length<2)wKv+=k;wKr()};
+$('wCancel').onclick=()=>$('wdlg').close();
+$('wClr').onclick=()=>{if(!wEd)return;wRing(wEd.n)[wEd.i]='';if(wEd.i==0)oSet(wEd.n).hasSetter=false;$('wdlg').close();oSave();oRender()};
+$('wForm').addEventListener('submit',e=>{
+  if(e.submitter?.value!='ok'||!wEd)return;const {n,i,z}=wEd,si=oSet(n);let ring=wRing(n);
+  ring[i]=wKv?+wKv:'';
+  if($('wSet').checked&&i!=0){
+    // re-anchor so this player is the setter; if the set hasn't started, set the start rotation so nobody moves
+    si.ring=ring=ring.slice(i).concat(ring.slice(0,i));si.hasSetter=true;
+    // marking the setter never changes the saved Opp start rot; the wheel keeps following the Opp rotation
+    toast('Setter marked. In Opp R'+wRot(n)+' she is in zone '+sZone(wRot(n))+', so the wheel turned to match.');
+  }else if($('wSet').checked)si.hasSetter=true;
+  else if(i==0&&si.hasSetter)si.hasSetter=false;
+  oSave();oRender();
+});
+$('wheel').addEventListener('click',e=>{const g=e.target.closest('[data-wz]');if(g)wOpen(+g.dataset.wz)});
+$('wheel').addEventListener('keydown',e=>{const g=e.target.closest('[data-wz]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();wOpen(+g.dataset.wz)}});
+$('wBtns').addEventListener('click',e=>{const n=wSetN(),si=oSet(n);
+  if(e.target.id=='wCopy'){const p=oSet(n-1);si.ring=p.ring.slice();si.hasSetter=!!p.hasSetter;oSave();oRender();toast('Copied set '+(n-1)+' lineup')}
+  if(e.target.id=='wReset'){if(e.target.dataset.sure){si.ring=['','','','','',''];si.hasSetter=false;oSave();oRender()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to clear'}}
+});
+function oCommit(r,w,note){
+  const rot=oRot(),rally={s:S.match.set,rot,urot:oUcfRot(),c:{...oc.c},a:oc.a??null,r:oc.a?r:null,w,note:note||oc.note||null,t:Date.now()};
+  S.off.rallies.push(rally);
+  const msg='Saved opp R'+rot+': '+(rally.note=='ACE'?'our ace':rally.note=='Missed Serve'?'we missed serve':(rally.a?'their '+rally.a+(rally.c[rally.a]?' '+rally.c[rally.a]:'')+' '+(r>0?'kill':r<0?'error':'in play'):'no attack'))+(w?', our point':', their point');
+  oc={c:{},a:undefined,note:null,rot:null};oSave();oRender();
+  const nx=oRot(),sk=streak(nx);toast(sk?'Heads up, opp R'+nx+': '+okey(hist(nx).at(-1))+' '+sk+' in a row':msg);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.closest('dialog'))return;const d=b.dataset;
+  if(d.ov){oView=d.ov=='match'?'match':+d.ov;oRender();return}
+  if(d.oc!=null){oc.c[d.pos]==d.oc?delete oc.c[d.pos]:oc.c[d.pos]=d.oc;oRender();return}
+  if(d.oa){const v=d.oa=='none'?null:d.oa;oc.a=oc.a===v?undefined:v;oRender();return}
+  if(d.or){if(oc.a===undefined){toast('Pick who was set, or No attack');return}
+    const M={L:[null,0],W:[null,1],'-1':[-1,1],'0L':[0,0],'0W':[0,1],'1':[1,0]}[d.or];oCommit(M[0],M[1]);return}
+  if(d.onote){if(d.onote=='ACE'){oc.a=null;oc.c={};oCommit(null,1,'ACE');return}if(d.onote=='Missed Serve'){oc.a=null;oc.c={};oCommit(null,0,'Missed Serve');return}
+    oc.note=oc.note==d.onote?null:d.onote;oRender();return}
+  if(d.orot){const v=+d.orot;
+    // never changes the saved Opp start rot: only that panel button does
+    oc.rot=v==oAutoRot()?null:v;
+    oRender();return}
+  const on=oView=='match'?S.match.set:oView;
+  if(d.ostart){S.match.start=S.match.start||{};S.match.start[on]=+d.ostart;oc.rot=null;save();render();return}
+  // Opp start rot moves the Opp rotation buttons and the wheel, at the start of a set
+  if(d.oorot){const si=oSet(on),v=+d.oorot;si.oppRot=si.oppRot==v?null:v;
+    // only before the set's first rally: then it sets where the Opp rotation and wheel start; later it is just a record
+    if(!S.off.rallies.some(r=>r.s==on)){if(on!=S.match.set){S.match.set=on;save()}oc.rot=null}
+    oSave();render();return}
+  if(d.ofirst){const si=oSet(on);si.first=si.first==d.ofirst?'':d.ofirst;oSave();oRender();return}
+  if(d.oto){const si=oSet(on),i=+d.oto;si.to=si.to>=i?i-1:i;oSave();oRender();return}
+  if(d.osub){const si=oSet(on);si.subs=Math.max(0,Math.min(+SET().subs||15,si.subs+ +d.osub));oSave();oRender();return}
+  if(d.ochal){const i=+d.i,t=d.ochal;S.off.chal[t]=S.off.chal[t]>=i?i-1:i;oSave();oRender();return}
+  if(d.odel!=null){const r=S.off.rallies.splice(+d.odel,1)[0];oSave();oRender();toast('Deleted rally (opp R'+r.rot+(r.a?', '+r.a:'')+')');return}
+  if(d.osrm!=null){S.off.servers.splice(+d.osrm,1);rememberServers();oSave();oRender();return}
+  if(d.osedit!=null){openServer(+d.osedit);return}
+});
+$('oundo').onclick=()=>{
+  if(oc.note)oc.note=null;else if(oc.a!==undefined)oc.a=undefined;else if(Object.keys(oc.c).length)oc.c={};
+  else if(S.off.rallies.length){const r=S.off.rallies.pop();if(r.s!=S.match.set){S.match.set=r.s;save()}oSave();toast('Undid last rally (opp R'+r.rot+(r.a?', '+r.a:'')+')')}
+  render();
+};
+$('oclear').onclick=()=>{oc={c:{},a:undefined,note:null,rot:null};oRender()};
+$('ocopy').onclick=async()=>{
+  const lines=['Set\tOpp rot\tOH\tMB\tRS\tBR\tS\tAttack\tResult\tSO\tNotes',...S.off.rallies.map(r=>[r.s,r.rot??'',...POS.map(p=>r.c?.[p]||''),r.a?(r.c?.[r.a]||r.a):'',r.r??'',r.w==null?'':1-r.w,r.note||''].join('\t'))];
+  try{await navigator.clipboard.writeText(lines.join('\n'));toast('Copied '+S.off.rallies.length+' rallies')}catch(e){toast('Copy was blocked by the browser')}
+};
+// servers
+let sEdit=-1;
+$('sPos').innerHTML='<option value="">–</option>'+SPOS.map(x=>`<option>${x}</option>`).join('');
+$('sType').innerHTML='<option value="">–</option>'+STYPES.map(x=>`<option>${x}</option>`).join('');
+function openServer(i){sEdit=i;const x=S.off.servers[i]||{};$('sNum').value=x.n??'';$('sPos').value=x.pos||'';$('sType').value=x.type||'';$('sdlg').showModal();$('sNum').focus()}
+function rememberServers(){if(!S.match.opp)return;const z=TS();z.oppServers=z.oppServers||{};z.oppServers[S.match.opp]=JSON.parse(JSON.stringify(S.off.servers));S.team.updated=Date.now();pLocal();syncTeam()}
+$('osrvAdd').onclick=()=>openServer(-1);
+$('sCancel').onclick=()=>$('sdlg').close();
+$('sForm').addEventListener('submit',e=>{
+  if(e.submitter?.value!='ok')return;const n=$('sNum').value.trim();if(!n)return;
+  const x={n:+n||n,pos:$('sPos').value,type:$('sType').value};
+  if(sEdit>=0)S.off.servers[sEdit]=x;else{const ex=S.off.servers.findIndex(s=>s.n==x.n);if(ex>=0)S.off.servers[ex]=x;else S.off.servers.push(x)}
+  S.off.servers.sort((a,b)=>(+a.n)-(+b.n));rememberServers();oSave();oRender();
+});
+// play call lists
+function plRows(P){$('plRows').innerHTML=POS.map(p=>`<div class="row"><label>${p}<input data-pl="${p}" value="${esc((P[p]||[]).join(', '))}" autocomplete="off"></label></div>`).join('')}
+$('oplays').onclick=()=>{plRows(plays());$('pldlg').showModal()};
+$('plReset').onclick=()=>plRows(PLAYS);
+$('plCancel').onclick=()=>$('pldlg').close();
+$('plForm').addEventListener('submit',e=>{
+  if(e.submitter?.value!='ok')return;const P={};
+  document.querySelectorAll('#plRows input').forEach(i=>{P[i.dataset.pl]=[...new Set(i.value.split(',').map(x=>x.trim()).filter(Boolean))]});
+  S.team.plays=P;S.team.updated=Date.now();pLocal();syncTeam();oRender();toast('Play calls saved');
+});
+
+// ===== Court (sheet "Court"): draw on a court with Apple Pencil, saved per match =====
+// strokes are kept in court metres (x 0-18 along the court, y 0-9 across), so they stay put when the view changes
+const CVIEW={full:{x0:-2,x1:20,y0:-1.5,y1:10.5,label:'Full court'},ours:{x0:8.2,x1:20,y0:-1.5,y1:10.5,label:'Our side'},theirs:{x0:-2,x1:9.8,y0:-1.5,y1:10.5,label:'Their side'}};
+const CCOLS=[['Black','#111111'],['Red','#d62828'],['Blue','#1d4ed8'],['Green','#15803d'],['Gold','#f5b400'],['White','#ffffff']];
+const CSIZES=[['Thin',0.06],['Medium',0.12],['Thick',0.22]];
+const CTOOLS=[['pen','Pen'],['hl','Highlighter'],['arrow','Arrow'],['text','Text'],['move','Move'],['erase','Eraser']];
+// player zones 1-6: our side faces left (net at x 9), theirs faces right
+const ZU={1:[15.5,1.5],2:[10.5,1.5],3:[10.5,4.5],4:[10.5,7.5],5:[15.5,7.5],6:[15.5,4.5]};
+const ZO={1:[2.5,7.5],2:[7.5,7.5],3:[7.5,4.5],4:[7.5,1.5],5:[2.5,1.5],6:[2.5,4.5]};
+const TSZ=w=>w<0.1?0.55:w<0.2?0.8:1.15;
+S.courtArchive=S.courtArchive||{};
+let cv={tool:'pen',col:'#111111',size:0.12,view:'full',pencil:false,press:true},cDraw=null,cHist=[],cRedo=[],cTimer,cDirty=false;
+try{Object.assign(cv,JSON.parse(localStorage.getItem(LS+'-court'))||{})}catch(e){}
+const cPrefs=()=>{try{localStorage.setItem(LS+'-court',JSON.stringify(cv))}catch(e){}};
+function cEnsure(){
+  if(!S.court||S.court.id!=S.match.id){
+    if(S.court&&S.court.boards?.some(b=>b.strokes.length))S.courtArchive[S.court.id]=JSON.parse(JSON.stringify(S.court));
+    S.court=S.courtArchive[S.match.id]?JSON.parse(JSON.stringify(S.courtArchive[S.match.id])):{id:S.match.id,boards:[{id:'b1',name:'Board 1',strokes:[]}],cur:'b1',updated:0};
+    cHist=[];cRedo=[];cFetch();
+  }
+  if(!S.court.boards?.length)S.court.boards=[{id:'b1',name:'Board 1',strokes:[]}];
+  if(!S.court.boards.some(b=>b.id==S.court.cur))S.court.cur=S.court.boards[0].id;
+  S.court.boards.forEach(b=>{b.marks=b.marks||[]});
+}
+const cBoard=()=>S.court.boards.find(b=>b.id==S.court.cur);
+async function cFetch(){
+  if(!db)return;const id=S.match.id;
+  if(await pull(DOCS.court,'court/'+id))cSave();
+}
+function cSave(){
+  Object.assign(S.court,{season:S.match.season,opp:S.match.opp,date:S.match.date,updated:Date.now()});pLocal();
+  cDirty=true;if(!db)return;clearTimeout(cTimer);
+  cTimer=setTimeout(()=>{const m=JSON.parse(JSON.stringify(S.court));cDirty=false;setSync('Syncing…');
+    chain=chain.then(()=>wDoc(DOCS.court,'court/'+m.id,m)).then(()=>{if(!cDirty)setSync('Synced '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}).catch(()=>setSync('Saved on this iPad (sync failed, will retry)'))},900);
+}
+const cState=()=>JSON.stringify({s:cBoard().strokes,m:cBoard().marks});
+const cLoad=j=>{const o=JSON.parse(j);if(Array.isArray(o)){cBoard().strokes=o}else{cBoard().strokes=o.s;cBoard().marks=o.m||[]}};
+function cSnap(){cHist.push(cState());if(cHist.length>60)cHist.shift();cRedo=[]}
+// canvas geometry
+const can=$('cCan'),ctx=can.getContext('2d');
+let cScale=1,cDpr=1;
+function cSize(){
+  const V=CVIEW[cv.view],w=$('cWrap').clientWidth-32;if(w<=0)return;
+  const ratio=(V.y1-V.y0)/(V.x1-V.x0),maxH=Math.max(320,innerHeight-230);
+  let cw=w,ch=w*ratio;if(ch>maxH){ch=maxH;cw=ch/ratio}
+  can.style.height=ch+'px';can.style.width=cw+'px';can.style.marginInline='auto';
+  cDpr=devicePixelRatio||1;can.width=Math.round(cw*cDpr);can.height=Math.round(ch*cDpr);cScale=cw/(V.x1-V.x0);
+}
+const toPx=(x,y)=>{const V=CVIEW[cv.view];return[(x-V.x0)*cScale*cDpr,(y-V.y0)*cScale*cDpr]};
+const toM=e=>{const r=can.getBoundingClientRect(),V=CVIEW[cv.view];return[V.x0+(e.clientX-r.left)*(V.x1-V.x0)/r.width,V.y0+(e.clientY-r.top)*(V.y1-V.y0)/r.height]};
+function cCourt(){
+  const k=cScale*cDpr,P=toPx;
+  ctx.fillStyle='#cfd8e0';ctx.fillRect(0,0,can.width,can.height);
+  let [a,b]=P(0,0);ctx.fillStyle='#e9c79b';ctx.fillRect(a,b,18*k,9*k);
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(2,0.08*k);ctx.lineCap='butt';
+  ctx.strokeRect(a,b,18*k,9*k);
+  const line=(x0,y0,x1,y1)=>{const [p,q]=P(x0,y0),[r,s]=P(x1,y1);ctx.beginPath();ctx.moveTo(p,q);ctx.lineTo(r,s);ctx.stroke()};
+  line(6,0,6,9);line(12,0,12,9);
+  ctx.setLineDash([0.3*k,0.3*k]);line(6,-1.2,6,0);line(6,9,6,10.2);line(12,-1.2,12,0);line(12,9,12,10.2);ctx.setLineDash([]);
+  ctx.strokeStyle='#1b1b1b';ctx.lineWidth=Math.max(3,0.12*k);line(9,-1,9,10);
+  [[9,-1],[9,10]].forEach(([x,y])=>{const [p,q]=P(x,y);ctx.fillStyle='#1b1b1b';ctx.beginPath();ctx.arc(p,q,Math.max(4,0.15*k),0,7);ctx.fill()});
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.font=`700 ${Math.max(12,0.5*k)}px Barlow, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+}
+function cText(s){const k=cScale*cDpr;ctx.save();ctx.fillStyle=s.c;ctx.font=`700 ${TSZ(s.w)*k}px Barlow, sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
+  if(s.c=='#ffffff'){ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=Math.max(2,0.06*k);ctx.strokeText(s.s,...toPx(s.x,s.y))}ctx.fillText(s.s,...toPx(s.x,s.y));s._w=ctx.measureText(s.s).width/k;ctx.restore()}
+function cMarks(){
+  const k=cScale*cDpr,r=0.45*k,acc=getComputedStyle(document.documentElement).getPropertyValue('--gold').trim()||'#ffc904',on=getComputedStyle(document.documentElement).getPropertyValue('--onacc').trim()||'#000';
+  const ov=caPos();
+  for(const m of cBoard().marks){const [x,y]=ov.has(m)?toPx(...ov.get(m)):toPx(m.x,m.y);
+    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=m.side=='u'?acc:'#5b6573';ctx.fill();ctx.lineWidth=Math.max(2,0.06*k);ctx.strokeStyle=m.side=='u'?'#111':'#fff';ctx.stroke();
+    ctx.fillStyle=m.side=='u'?on:'#fff';ctx.font=`800 ${(String(m.l).length>2?0.38:0.5)*k}px "Barlow Condensed", sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(m.l,x,y+0.02*k)}
+}
+function cStroke(s){
+  if(s.t=='text')return cText(s);
+  const pts=s.p;if(!pts.length)return;const k=cScale*cDpr;
+  ctx.save();ctx.strokeStyle=s.c;ctx.fillStyle=s.c;ctx.lineCap='round';ctx.lineJoin='round';
+  if(s.t=='hl'){ctx.globalAlpha=.35;ctx.lineCap='butt'}
+  if(s.t=='arrow'){
+    const [a,b]=toPx(pts[0][0],pts[0][1]),[c,d]=toPx(pts[pts.length-1][0],pts[pts.length-1][1]);const w=s.w*k;
+    ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();
+    const ang=Math.atan2(d-b,c-a),h=Math.max(10,w*4);ctx.beginPath();ctx.moveTo(c+Math.cos(ang)*w,d+Math.sin(ang)*w);ctx.lineTo(c-h*Math.cos(ang-.45),d-h*Math.sin(ang-.45));ctx.lineTo(c-h*Math.cos(ang+.45),d-h*Math.sin(ang+.45));ctx.closePath();ctx.fill();
+  }else if(pts.length==1){const [a,b]=toPx(pts[0][0],pts[0][1]);ctx.beginPath();ctx.arc(a,b,s.w*k*(pts[0][2]??1)/2,0,7);ctx.fill()}
+  else{
+    const wv=s.t=='hl'?s.w*3:s.w;
+    if(s.t=='hl'||!pts.some(p=>p[2]!=null)){ctx.lineWidth=wv*k;ctx.beginPath();pts.forEach(([x,y],i)=>{const [a,b]=toPx(x,y);i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.stroke()}
+    else for(let i=1;i<pts.length;i++){const [a,b]=toPx(pts[i-1][0],pts[i-1][1]),[c,d]=toPx(pts[i][0],pts[i][1]);ctx.lineWidth=wv*k*(pts[i][2]??1);ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
+  }
+  ctx.restore();
+}
+// Play: arrows loop until stopped, cleared or erased. Arrows run at the same time; a player at an arrow's start
+// rides it, and arrows chained from the same player run one after another.
+const CA_DUR=1100,CA_HOLD=800,caRM=matchMedia('(prefers-reduced-motion: reduce)');
+let caOn=false,caT0=0,caTr=null,caKey='';
+const ease=f=>f<.5?2*f*f:1-((-2*f+2)**2)/2;
+function caTracks(){
+  const B=cBoard(),key=JSON.stringify([B.strokes.filter(s=>s.t=='arrow').map(s=>s.p),B.marks.map(m=>[m.x,m.y])]);
+  if(caTr&&key==caKey)return caTr;caKey=key;
+  const pos=new Map(B.marks.map(m=>[m,[m.x,m.y]])),cnt=new Map(),tr=new Map();let T=0;
+  for(const a of B.strokes.filter(s=>s.t=='arrow')){const p=a.p[0],b=a.p[a.p.length-1];let best=null,bd=0.75;
+    for(const [m,q] of pos){const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=m}}
+    const k=best?(cnt.get(best)||0):0,o={delay:k*CA_DUR,m:best,from:best?pos.get(best):null,to:b};
+    if(best){cnt.set(best,k+1);pos.set(best,b)}tr.set(a,o);T=Math.max(T,o.delay+CA_DUR)}
+  return caTr={tr,T:T+CA_HOLD};
+}
+const caTime=()=>{const t=caTracks();return(performance.now()-caT0)%t.T};
+function caProg(a){if(!caOn)return 1;const o=caTracks().tr.get(a);if(!o)return 1;if(caRM.matches)return 1;const t=caTime()-o.delay;return t<0?-1:ease(Math.min(1,t/CA_DUR))}
+function caPos(){const m=new Map();if(!caOn||caRM.matches)return m;const {tr}=caTracks(),t=caTime();
+  for(const [a,o] of tr){if(!o.m||t<o.delay)continue;const e=ease(Math.min(1,(t-o.delay)/CA_DUR));m.set(o.m,[o.from[0]+(o.to[0]-o.from[0])*e,o.from[1]+(o.to[1]-o.from[1])*e])}return m}
+function cPaint(){if(!can.width)return;ctx.setTransform(1,0,0,1,0,0);cCourt();
+  cBoard().strokes.forEach(s=>{if(s.t!='arrow'||!caOn)return cStroke(s);const e=caProg(s);if(e<0)return;if(e>=1)return cStroke(s);const a=s.p[0],b=s.p[s.p.length-1];cStroke({...s,p:[a,[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]]})});
+  cMarks();if(cDraw&&cDraw.p)cStroke(cDraw);if(hype)cHypeDraw()}
+function caSet(on){caOn=on;caTr=null;if(on)caT0=performance.now();const b=$('cPlay');b.textContent=on?'■ Stop':'▶ Play';b.setAttribute('aria-pressed',on);cPaint()}
+$('cPlay').onclick=()=>{if(!caOn&&!cBoard().strokes.some(s=>s.t=='arrow')){toast('Draw an arrow first');return}caSet(!caOn)};
+// smiley button: flashes "Go be AWESOME!!!" over the whole court until tapped again
+let hype=false;
+function cHypeDraw(){
+  const t=performance.now(),still=caRM.matches,on=still||(t%900)<620;if(!on)return;
+  const W=can.width,H=can.height,acc=getComputedStyle(document.documentElement).getPropertyValue('--gold').trim()||'#ffc904';
+  const pulse=still?1:1+0.04*Math.sin(t/140),fs=Math.min(W/8.2,H/2.6)*pulse;
+  ctx.save();ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(0,0,W,H);
+  ctx.font=`800 ${fs}px "Barlow Condensed", sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  const col=Math.floor(t/900)%2?'#ffffff':acc;
+  [['GO BE',H/2-fs*0.55],['AWESOME!!!',H/2+fs*0.5]].forEach(([s,y])=>{ctx.lineWidth=fs*0.12;ctx.strokeStyle='#111';ctx.strokeText(s,W/2,y);ctx.fillStyle=col;ctx.fillText(s,W/2,y)});
+  ctx.restore();
+}
+$('cHype').onclick=()=>{hype=!hype;$('cHype').setAttribute('aria-pressed',hype);cPaint()};
+let caLast=0;
+function caLoop(now){requestAnimationFrame(caLoop);if(!(caOn||hype)||now-caLast<33||document.hidden||mode!='court')return;caLast=now;
+  if(caOn&&(!S.court||!cBoard().strokes.some(s=>s.t=='arrow'))){caSet(false);return}if(!cDraw||!cDraw.move)cPaint()}
+requestAnimationFrame(caLoop);
+// distance from point to segment, metres
+const dseg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+const cHitText=(s,m,pad=0)=>{const h=TSZ(s.w);return m[0]>=s.x-pad&&m[0]<=s.x+(s._w||s.s.length*h*.5)+pad&&Math.abs(m[1]-s.y)<=h/2+pad};
+const cHitMark=m=>{const M=cBoard().marks;for(let i=M.length-1;i>=0;i--)if(Math.hypot(M[i].x-m[0],M[i].y-m[1])<0.6)return M[i];return null};
+function cErase(m){
+  const B=cBoard(),r=0.25,keep=B.strokes.filter(s=>{if(s.t=='text')return !cHitText(s,m,r);const p=s.t=='arrow'?[s.p[0],s.p[s.p.length-1]]:s.p;const ww=(s.t=='hl'?s.w*3:s.w)/2+r;if(p.length==1)return Math.hypot(p[0][0]-m[0],p[0][1]-m[1])>ww;for(let i=1;i<p.length;i++)if(dseg(m,p[i-1],p[i])<ww)return false;return true});
+  if(keep.length!=B.strokes.length){if(!cDraw.snapped){cSnap();cDraw.snapped=1}B.strokes=keep;cPaint()}
+}
+const pr=e=>cv.press&&e.pointerType=='pen'&&e.pressure>0?Math.round((0.35+e.pressure*1.3)*100)/100:null;
+const rnd=v=>Math.round(v*100)/100;
+can.addEventListener('pointerdown',e=>{
+  if(cv.pencil&&e.pointerType=='touch'&&cv.tool!='move')return;
+  e.preventDefault();
+  const m=toM(e);
+  if(cv.tool=='text'){const hit=cBoard().strokes.find(s=>s.t=='text'&&cHitText(s,m));cEdit(hit?{kind:'text',obj:hit}:{kind:'newtext',x:rnd(m[0]),y:rnd(m[1])});return}
+  try{can.setPointerCapture(e.pointerId)}catch(x){}
+  if(cv.tool=='move'){const mk=cHitMark(m),tx=mk?null:[...cBoard().strokes].reverse().find(s=>s.t=='text'&&cHitText(s,m,0.2));const o=mk||tx;
+    if(o){cDraw={move:o,id:e.pointerId,dx:m[0]-o.x,dy:m[1]-o.y,start:m,before:cState(),moved:false}}return}
+  if(cv.tool=='erase'){cDraw={erase:1,id:e.pointerId,last:m};cErase(m);return}
+  cDraw={id:e.pointerId,t:cv.tool,c:cv.col,w:cv.size,p:[[rnd(m[0]),rnd(m[1]),cv.tool=='pen'?pr(e):null]]};cPaint();
+});
+can.addEventListener('pointermove',e=>{
+  if(!cDraw||e.pointerId!=cDraw.id)return;e.preventDefault();
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  if(cDraw.move){const m=toM(e);if(Math.hypot(m[0]-cDraw.start[0],m[1]-cDraw.start[1])>0.1)cDraw.moved=true;if(cDraw.moved){cDraw.move.x=rnd(m[0]-cDraw.dx);cDraw.move.y=rnd(m[1]-cDraw.dy);cPaint()}return}
+  for(const ev of (evs.length?evs:[e])){const m=toM(ev);
+    if(cDraw.erase){const l=cDraw.last||m,n=Math.ceil(Math.hypot(m[0]-l[0],m[1]-l[1])/0.1)||1;for(let i=1;i<=n;i++)cErase([l[0]+(m[0]-l[0])*i/n,l[1]+(m[1]-l[1])*i/n]);cDraw.last=m;continue}
+    if(cDraw.t=='arrow'){cDraw.p[1]=[rnd(m[0]),rnd(m[1]),null];continue}
+    const l=cDraw.p[cDraw.p.length-1];if(Math.hypot(m[0]-l[0],m[1]-l[1])<0.03)continue;
+    cDraw.p.push([rnd(m[0]),rnd(m[1]),cDraw.t=='pen'?pr(ev):null]);
+  }
+  cPaint();
+});
+function cEnd(e){
+  if(!cDraw||e.pointerId!=cDraw.id)return;
+  if(cDraw.erase){if(cDraw.snapped)cSave();cDraw=null;cRender();return}
+  if(cDraw.move){const d=cDraw;cDraw=null;if(d.moved){cHist.push(d.before);cRedo=[];cSave();cRender()}else cEdit(d.move.side?{kind:'mark',obj:d.move}:{kind:'text',obj:d.move});return}
+  const s={t:cDraw.t,c:cDraw.c,w:cDraw.w,p:cDraw.p.map(p=>p[2]==null?[p[0],p[1]]:p)};cDraw=null;
+  if(s.t=='arrow'&&s.p.length<2){cPaint();return}
+  cSnap();cBoard().strokes.push(s);cSave();cRender();
+}
+can.addEventListener('pointerup',cEnd);can.addEventListener('pointercancel',cEnd);
+function cRender(){
+  cEnsure();
+  $('vCourt').hidden=mode!='court';if(mode!='court')return;
+  $('cTools').innerHTML=CTOOLS.map(([k,l])=>`<button class="cb" data-ct="${k}" aria-pressed="${cv.tool==k}">${l}</button>`).join('');
+  $('cCols').innerHTML=CCOLS.map(([n,c])=>`<button class="cdot" data-cc="${c}" style="background:${c}" aria-label="${n}" aria-pressed="${cv.col==c}"></button>`).join('')+`<input type="color" id="cCustom" value="${cv.col}" aria-label="Any color" style="width:52px;min-height:44px">`;
+  $('cSizes').innerHTML=CSIZES.map(([n,w])=>`<button class="cb" data-cs="${w}" aria-pressed="${cv.size==w}" aria-label="${n}"><span class="csz" style="width:${w*60}px;height:${w*60}px;color:${cv.col=='#ffffff'?'#999':cv.col}"></span></button>`).join('');
+  $('cBoards').innerHTML=S.court.boards.map(b=>`<button class="cb" data-cbd="${esc(b.id)}" aria-pressed="${b.id==S.court.cur}">${esc(b.name)} <small class="note">${b.strokes.length||''}</small></button>`).join('')+`<button class="cb" id="cAdd">+ Board</button>`+(S.court.boards.length>1?`<button class="cb" id="cDel">Delete board</button>`:'');
+  $('cView').innerHTML=Object.entries(CVIEW).map(([k,v])=>`<button class="cb" data-cv="${k}" aria-pressed="${cv.view==k}">${v.label}</button>`).join('');
+  $('cPencil').checked=cv.pencil;$('cPress').checked=cv.press;
+  if(caOn&&!cBoard().strokes.some(s=>s.t=='arrow'))caSet(false);
+  $('cPng').hidden=!dl;$('cNoP').disabled=!cBoard().marks.length;
+  $('cUndo').disabled=!cHist.length;$('cRedo').disabled=!cRedo.length;$('cClear').disabled=!cBoard().strokes.length;
+  can.style.cursor=cv.tool=='move'?'grab':cv.tool=='text'?'text':'crosshair';
+  cSize();cPaint();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!b.closest('#vCourt'))return;const d=b.dataset;
+  if(d.ct){cv.tool=d.ct;cPrefs();cRender();return}
+  if(d.cc){cv.col=d.cc;if(cv.tool=='erase')cv.tool='pen';cPrefs();cRender();return}
+  if(d.cs){cv.size=+d.cs;cPrefs();cRender();return}
+  if(d.cv){cv.view=d.cv;cPrefs();cRender();return}
+  if(d.cbd){if(caOn)caSet(false);S.court.cur=d.cbd;cHist=[];cRedo=[];cSave();cRender();return}
+  if(b.id=='cAdd'){const n=S.court.boards.length+1,id='b'+Date.now().toString(36);S.court.boards.push({id,name:'Board '+n,strokes:[]});S.court.cur=id;cHist=[];cRedo=[];cSave();cRender();return}
+  if(b.id=='cDel'){if(b.dataset.sure){S.court.boards=S.court.boards.filter(x=>x.id!=S.court.cur);S.court.cur=S.court.boards[0].id;cHist=[];cRedo=[];cSave();cRender();toast('Board deleted')}else{b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete board'}},3000)}return}
+  if(b.id=='cUndo'){if(!cHist.length)return;cRedo.push(cState());cLoad(cHist.pop());cSave();cRender();return}
+  if(b.id=='cRedo'){if(!cRedo.length)return;cHist.push(cState());cLoad(cRedo.pop());cSave();cRender();return}
+  if(b.id=='cClear'){if(!cBoard().strokes.length)return;cSnap();cBoard().strokes=[];cSave();cRender();toast('Drawings cleared, players kept. Undo brings them back.');return}
+});
+$('cCols').addEventListener('input',e=>{if(e.target.id=='cCustom'){cv.col=e.target.value;if(cv.tool=='erase')cv.tool='pen';cPrefs();cPaint()}});
+$('cCols').addEventListener('change',e=>{if(e.target.id=='cCustom')cRender()});
+$('cPencil').onchange=()=>{cv.pencil=$('cPencil').checked;cPrefs()};
+let cEd=null;
+function cEdit(o){
+  cEd=o;const mk=o.kind=='mark'||o.kind=='newmark';
+  $('ctH').textContent=mk?(o.kind=='newmark'?'Add player':'Player'):(o.kind=='newtext'?'Add text':'Edit text');
+  $('ctL').textContent=mk?'Jersey # or label (e.g. 12, OH, S)':'Text';
+  $('ctIn').value=o.obj?(mk?o.obj.l:o.obj.s):'';$('ctIn').maxLength=mk?4:40;
+  $('ctDel').hidden=!o.obj;
+  $('ctSide').innerHTML=o.kind=='newmark'?`<div class="dots"><button type="button" data-cside="u" aria-pressed="${o.side!='o'}">${esc(TM())}</button><button type="button" data-cside="o" aria-pressed="${o.side=='o'}">${esc(S.match.opp||'Opp')}</button></div>`:'';
+  $('ctdlg').showModal();$('ctIn').focus();
+}
+$('ctSide').onclick=e=>{const b=e.target.closest('[data-cside]');if(!b||!cEd)return;cEd.side=b.dataset.cside;$('ctSide').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b))};
+$('ctCancel').onclick=()=>$('ctdlg').close();
+$('ctDel').onclick=()=>{if(!cEd?.obj)return;cSnap();const B=cBoard();if(cEd.obj.side)B.marks=B.marks.filter(x=>x!=cEd.obj);else B.strokes=B.strokes.filter(x=>x!=cEd.obj);$('ctdlg').close();cSave();cRender()};
+$('ctForm').addEventListener('submit',e=>{
+  if(e.submitter?.value!='ok'||!cEd)return;const v=$('ctIn').value.trim();const B=cBoard();
+  if(!v){if(cEd.obj){cSnap();if(cEd.obj.side)B.marks=B.marks.filter(x=>x!=cEd.obj);else B.strokes=B.strokes.filter(x=>x!=cEd.obj);cSave();cRender()}return}
+  cSnap();
+  if(cEd.kind=='newtext')B.strokes.push({t:'text',x:cEd.x,y:cEd.y,s:v,c:cv.col,w:cv.size});
+  else if(cEd.kind=='text'){cEd.obj.s=v}
+  else if(cEd.kind=='mark'){cEd.obj.l=v}
+  else if(cEd.kind=='newmark'){const u=cEd.side!='o',n=B.marks.filter(x=>x.side==(u?'u':'o')).length;B.marks.push({id:'m'+Date.now().toString(36),side:u?'u':'o',l:v,x:u?13.5+(n%3)*0.3:4.5-(n%3)*0.3,y:4.5+(n%3)*0.3})}
+  cSave();cRender();
+});
+function cSix(side){const Z=side=='u'?ZU:ZO,B=cBoard();cSnap();B.marks=B.marks.filter(x=>x.side!=side);for(let z=1;z<=6;z++)B.marks.push({id:'m'+side+z+Date.now().toString(36),side,l:String(z),x:Z[z][0],y:Z[z][1]});if(cv.tool!='move'){cv.tool='move';cPrefs()}cSave();cRender();toast('Players placed in zones 1–6. Drag to move, tap to set a jersey #.')}
+$('cUs').onclick=()=>cSix('u');$('cThem').onclick=()=>cSix('o');
+$('cOne').onclick=()=>cEdit({kind:'newmark',side:'u'});
+$('cNoP').onclick=()=>{if(!cBoard().marks.length)return;cSnap();cBoard().marks=[];cSave();cRender();toast('Players removed. Undo brings them back.')};
+$('cPng').onclick=async()=>{
+  if(!dl)return;
+  try{const blob=await new Promise(r=>can.toBlob(r,'image/png'));if(!blob)throw 0;
+    const nm=[TM(),'vs',S.match.opp||'Opponent',S.match.date||'',cBoard().name].join(' ').replace(/[^\w .-]/g,'').trim();
+    await dl.save({filename:nm+'.png',data:blob});toast('Image saved')}catch(e){toast(e&&e.code=='declined'?'Save cancelled':'Could not save the image')}
+};
+$('cPress').onchange=()=>{cv.press=$('cPress').checked;cPrefs()};
+const cRO=new ResizeObserver(()=>{if(mode=='court'&&!cDraw){cSize();cPaint()}});cRO.observe($('cWrap'));
+
+// sync to the artifact's database so a refresh or another device keeps the match
+let chain=Promise.resolve(),timer,dirty=false;
+function setSync(t){$('sync').textContent=t}
+function queueSync(now){
+  dirty=true;if(!db)return;clearTimeout(timer);
+  const run=()=>{const m=JSON.parse(JSON.stringify(S.match));dirty=false;setSync('Syncing…');
+    chain=chain.then(()=>wDoc(DOCS.match,'matches/'+m.id,m)).then(()=>{if(!dirty)setSync('Synced '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}).catch(()=>setSync('Saved on this iPad (sync failed, will retry)'))};
+  if(now)run();else timer=setTimeout(run,700);
+}
+function syncTeam(){if(!db)return;const t=JSON.parse(JSON.stringify(S.team));chain=chain.then(()=>wDoc(DOCS.team,'config/team',t)).catch(()=>{})}
+
+// live sharing: every iPad listens to the shared docs and merges changes instead of replacing them
+const J=JSON.stringify,jeq=(a,b)=>J(a)===J(b),isO=x=>x!=null&&typeof x=='object'&&!Array.isArray(x);
+function akey(a){for(const k of ['t','ts','id']){const v=a.map(x=>isO(x)?x[k]:undefined);if(v.every(x=>k=='id'?x!=null:typeof x=='number')&&new Set(v).size==v.length)return k}return null}
+// three-way merge: l = this iPad, r = shared copy, b = shared copy last seen (hb = we have one)
+function m3(l,r,b,hb,pr,del){
+  if(jeq(l,r))return l;
+  if(!hb){if(l===undefined)return r;if(r===undefined)return l}
+  if(isO(l)&&isO(r)){const o={},bo=hb&&isO(b)?b:null;
+    for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=m3(l[k],r[k],bo?bo[k]:undefined,!!bo,pr,del);if(v!==undefined)o[k]=v}return o}
+  if(Array.isArray(l)&&Array.isArray(r)&&(l.length||r.length)){
+    const k1=l.length?akey(l):null,k2=r.length?akey(r):null,k=(l.length&&r.length)?(k1==k2?k1:null):(k1||k2);
+    if(k){const ba=hb&&Array.isArray(b)?b:null,L=new Map(l.map(x=>[x[k],x])),R=new Map(r.map(x=>[x[k],x])),B=ba?new Map(ba.map(x=>[isO(x)?x[k]:undefined,x])):null,out=[];
+      const num=k!='id';
+      for(const id of new Set([...L.keys(),...R.keys()])){const lx=L.get(id),rx=R.get(id),inB=!!B&&B.has(id),bx=inB?B.get(id):undefined;
+        if(num&&del&&del.has(id))continue;                  // deleted on some iPad (kept in the doc's _del list)
+        if(lx&&rx)out.push(m3(lx,rx,bx,inB,pr,del));
+        else if(num)out.push(lx||rx);
+        else if(lx){if(!(inB&&jeq(lx,bx)))out.push(lx)}   // gone from shared copy and untouched here = deleted on another iPad
+        else if(!(inB&&jeq(rx,bx)))out.push(rx)}           // gone here and untouched there = deleted on this iPad
+      if(typeof out[0]?.[k]=='number')out.sort((a,c)=>a[k]-c[k]);return out}}
+  if(hb){if(jeq(l,b))return r;if(jeq(r,b))return l}
+  return pr?r:l;
+}
+const DOCS={
+  match:{p:()=>'matches/'+S.match.id,id:1,get:()=>S.match,put:v=>{S.match=v},keep:['set'],save:()=>queueSync()},
+  pass:{p:()=>'passing/'+S.match.id,id:1,get:()=>S.pass,put:v=>{S.pass=v;S.pass.oppRoster=S.pass.oppRoster||[];S.pass.passes=S.pass.passes||[]},save:()=>pSave()},
+  off:{p:()=>'offense/'+S.match.id,id:1,get:()=>S.off,put:v=>{S.off=v;S.off.rallies=S.off.rallies||[];oEnsure()},save:()=>oSave()},
+  court:{p:()=>'court/'+S.match.id,id:1,get:()=>S.court,put:v=>{S.court=v;cEnsure()},busy:()=>!!cDraw,save:()=>cSave()},
+  team:{p:()=>'config/team',get:()=>S.team,put:v=>{S.team=v;ensureSeasons(S.team)},ok:t=>t&&(t.roster||t.seasons),save:()=>syncTeam()},
+};
+const SY={},LK={};
+// timestamps of rallies/passes held in a doc, so a deletion is recorded instead of guessed
+function nkeys(o,out=new Set()){if(Array.isArray(o)){const k=o.length?akey(o):null;if(k&&k!='id')o.forEach(x=>out.add(x[k]));o.forEach(x=>nkeys(x,out))}else if(isO(o))for(const [k,v] of Object.entries(o))if(k!='_del')nkeys(v,out);return out}
+function markDel(path,l){const now=nkeys(l);if(LK[path]){const gone=[...LK[path]].filter(x=>!now.has(x));if(gone.length)l._del=[...new Set([...(l._del||[]),...gone])]}LK[path]=now}
+// merge a shared copy into this iPad; returns true when this iPad has something the shared copy lacks
+function applyRemote(d,path,r){
+  const l=d.get();if(!l||!r||(d.ok&&!d.ok(r))||(d.id&&l.id!=r.id)||(d.busy&&d.busy()))return false;
+  markDel(path,l);
+  const hb=Object.prototype.hasOwnProperty.call(SY,path),pr=!hb&&(r.updated||0)>(l.updated||0);
+  const del=new Set([...(l._del||[]),...(r._del||[])]);
+  const m=JSON.parse(J(m3(l,r,hb?SY[path]:undefined,hb,pr,del)));if(del.size)m._del=[...del];
+  LK[path]=nkeys(m);
+  for(const k of d.keep||[])if(k in l)m[k]=l[k];
+  m.updated=Math.max(l.updated||0,r.updated||0);SY[path]=r;
+  if(!jeq(m,l)){d.put(m);pLocal();try{render()}catch(e){}}
+  const a=JSON.parse(J(m)),c=JSON.parse(J(r));for(const k of [...(d.keep||[]),'updated']){delete a[k];delete c[k]}
+  return !jeq(a,c);
+}
+async function pull(d,path){if(!db)return false;try{const s=await db.doc(path).get();if(!s.exists||s.metadata?.fromCache||d.p()!=path)return false;return applyRemote(d,path,s.data())}catch(e){return false}}
+async function wDoc(d,path,snap){
+  const ref=db.doc(path);
+  if(d.p()==path){try{const s=await ref.get();if(s.exists&&!s.metadata?.fromCache&&d.p()==path)applyRemote(d,path,s.data())}catch(e){}}
+  if(d.p()==path)markDel(path,d.get());
+  const m=d.p()==path?JSON.parse(J(d.get())):snap;await ref.set(m);
+}
+let subs=[],subId=null;
+function subscribe(){
+  if(!db)return;subs.forEach(u=>{try{u()}catch(e){}});subs=[];subId=S.match.id;
+  for(const d of Object.values(DOCS)){const path=d.p();
+    try{subs.push(db.doc(path).onSnapshot(s=>{if(!s.exists||s.metadata?.hasPendingWrites||s.metadata?.fromCache||d.p()!=path)return;
+      if(applyRemote(d,path,s.data()))d.save();else if(d===DOCS.team)applySettings()},()=>{}))}catch(e){}}
+}
+setInterval(()=>{if(db&&S.match.id!=subId)subscribe()},1000);
+
+(async()=>{
+  try{
+    const d=await claude.use('db');if(!d){setSync('Saved on this iPad only');return}
+    db=d;setSync('Connecting…');
+    const [tm,mm]=await Promise.all([db.doc('config/team').get(),db.doc('matches/'+S.match.id).get()]);
+    if(tm.exists&&!tm.metadata?.fromCache){const t=tm.data();if(t&&(t.roster||t.seasons)&&(t.updated||0)>(S.team.updated||0)){S.team=JSON.parse(JSON.stringify(t));ensureSeasons(S.team)}else if((S.team.updated||0)>(t?.updated||0))syncTeam()}
+    else if(!tm.exists&&!tm.metadata?.fromCache&&S.team.updated)syncTeam();
+    if(mm.exists){const m=mm.data();if(m&&(m.updated||0)>(S.match.updated||0))S.match=JSON.parse(JSON.stringify(m))}
+    if(!S.match.season)S.match.season=S.team.season;
+    try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+    render();subscribe();
+    if(S.match.rallies.length&&(!mm.exists||(mm.data()?.updated||0)<S.match.updated))queueSync(true);else setSync('Synced');
+  }catch(e){setSync('Saved on this iPad only')}
+})();
+render();
+}
+
+$('gBackup').onclick=()=>{
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  const b=new Blob([JSON.stringify({app:'rally-tracker',v:1,saved:new Date().toISOString(),data:S})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rally-tracker-backup-'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup saved');
+};
+$('gRestore').onclick=()=>$('gFile').click();
+$('gFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const j=JSON.parse(await f.text()),d=j&&j.data?j.data:j;
+    if(!d||!d.match||!d.team)throw 0;
+    if(!confirm('Replace everything in this app with the backup?'))return;
+    localStorage.setItem(LS,JSON.stringify(d));location.reload();
+  }catch(err){toast('That file is not a backup from this app')}
+};
+</script>
+</body>
+</html>
