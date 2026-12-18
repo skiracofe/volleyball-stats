@@ -190,6 +190,7 @@ textarea{border-radius:10px;border:1px solid var(--line);background:var(--bg);co
 .hcol .note{text-align:center}
 .hc.k{background:var(--ink);color:var(--bg);border-color:var(--ink)}.hc.k small{color:inherit;opacity:.85}
 .hc.k.st{border-color:var(--redt);box-shadow:0 0 0 2px var(--redt)}
+.l10 td,.l10 th{white-space:nowrap}
 .kkey{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--ink);vertical-align:-1px;margin-right:4px}
 .hrow{display:grid;grid-template-columns:3em minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line)}
 .hrow .rl{font:800 19px "Barlow Condensed",sans-serif}
@@ -249,6 +250,7 @@ input[type=color]{padding:2px;width:64px}
     <div class="row" style="margin:0"><button class="act" id="undo">Undo</button><button class="act" id="clear">Clear entry</button></div>
   </section>
   <div class="side">
+    <section class="panel"><h3 id="l10t">Last 10 in this rotation</h3><div class="scroll"><table id="l10" class="l10"></table></div><p class="note" id="l10n" style="margin:6px 0 0"></p></section>
     <section class="panel"><h3 id="rtitle">By rotation</h3><div class="scroll"><table id="rtable"></table></div></section>
     <section class="panel"><h3 id="ptitle">Passers</h3><div class="scroll"><table id="ptable"></table></div></section>
     <section class="panel"><h3>By set</h3><div class="scroll"><table id="stable"></table></div></section>
@@ -583,6 +585,12 @@ function renderTables(){
     `<tr><td><b>Team</b></td><td><b>${tc.n}</b></td><td class="${band.pass(tc.avg)}"><b>${fmt2(tc.avg)}</b></td><td><b>${fmtPct(tc.good)}</b></td><td><b>${rs.filter(r=>r.g===0).length}</b></td><td class="${band.so(calc(rs.filter(r=>r.p!=null)).so)}"><b>${fmtPct(calc(rs.filter(r=>r.p!=null)).so)}</b>${(q=>q.pts?` <small>${q.w}/${q.pts}</small>`:'')(calc(rs.filter(r=>r.p!=null)))}</td></tr></tbody>`;
   const row=(lab,c,cls)=>`<tr class="${cls||''}"><td>${lab}</td><td>${c.n}</td><td class="${band.pass(c.avg)}">${fmt2(c.avg)}</td><td class="${band.so(c.so)}">${fmtPct(c.so)}</td><td>${fmtPct(c.fbso)}</td><td class="${band.eff(c.eff)}">${fmt3(c.eff)}</td></tr>`;
   const hd=f=>`<thead><tr><th>${f}</th><th>Passes</th><th>Pass avg</th><th>SO%</th><th>FBSO%</th><th>FB eff</th></tr></thead>`;
+  // last 10 serve-receive rallies in the rotation we're in now, within the Showing scope, newest first
+  const lr=curRot(),l10=rs.filter(r=>r.rot==lr&&!r.miss&&r.p!=null).slice(-10).reverse();
+  $('l10t').textContent='Last 10 in R'+lr+' (now), '+sLabel();
+  $('l10').innerHTML=l10.length?`<thead><tr><th>Set</th><th>Passer</th><th>Grade</th><th>Attacker</th><th>Result</th><th>Point</th></tr></thead><tbody>`+
+    l10.map(r=>`<tr><td>${r.s}</td><td>#${r.p}</td><td class="${band.pass(r.g)}">${r.g}</td><td>${r.a!=null?'#'+r.a:'–'}</td><td class="${r.r==1?'g':r.r==-1?'r':''}">${r.r==null?'–':r.r>0?'Kill':r.r<0?'Error':'In play'}</td><td>${won(r)==1?'Won':won(r)==0?'Lost':''}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">No passes in R'+lr+' in '+sLabel()+' yet.</td></tr></tbody>';
+  $('l10n').innerHTML=l10.length?`Newest at top. Green = kill, red = error. R${lr}: ${(q=>q.pts?q.w+' of '+q.pts+' points won, ':'')(calc(l10))}pass avg ${fmt2(calc(l10).avg)}.`:'';
   $('rtitle').textContent='By rotation, '+sLabel();
   $('rtable').innerHTML=hd('Rot')+'<tbody>'+[1,2,3,4,5,6].map(n=>row((n==curRot()?'▸ ':'')+'R'+n,calc(rs.filter(r=>r.rot==n)))).join('')+'</tbody>';
   $('stable').innerHTML=hd('Set')+'<tbody>'+SETS().filter(n=>n<=S.match.set||S.match.rallies.some(r=>r.s==n)).map(n=>row((n==S.match.set?'▸ ':'')+'Set '+n,calc(S.match.rallies.filter(r=>r.s==n)))).join('')+row('<b>Match</b>',calc(S.match.rallies))+'</tbody>';
